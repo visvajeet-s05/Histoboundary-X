@@ -1,0 +1,68 @@
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-1324}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-histoboundary_x}
+    ports:
+      - "3306:3306"
+    volumes:
+      - hbx_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  fastapi-backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      HBX_STORAGE_DIR: /data/slides
+      HBX_DATABASE_URL: mysql+pymysql://root:${MYSQL_ROOT_PASSWORD:-1324}@mysql:3306/${MYSQL_DATABASE:-histoboundary_x}
+      HBX_CORS_ORIGINS: http://localhost:3000,http://localhost:8080
+      HBX_HOVERNET_WEIGHTS: ${HBX_HOVERNET_WEIGHTS:-}
+      HBX_HOVERNEXT_WEIGHTS: ${HBX_HOVERNEXT_WEIGHTS:-}
+    volumes:
+      - hbx_storage:/data/slides
+      - ./models:/models:ro
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      HBX_STORAGE_DIR: /data/slides
+      HBX_DATABASE_URL: mysql+pymysql://root:${MYSQL_ROOT_PASSWORD:-1324}@mysql:3306/${MYSQL_DATABASE:-histoboundary_x}
+      HBX_HOVERNET_WEIGHTS: ${HBX_HOVERNET_WEIGHTS:-}
+      HBX_HOVERNEXT_WEIGHTS: ${HBX_HOVERNEXT_WEIGHTS:-}
+    volumes:
+      - hbx_storage:/data/slides
+      - ./models:/models:ro
+    command: ["python", "-m", "backend.workers.cli_worker"]
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    restart: unless-stopped
+    depends_on:
+      - fastapi-backend
+    ports:
+      - "8080:80"
+
+volumes:
+  hbx_mysql_data:
+  hbx_storage:

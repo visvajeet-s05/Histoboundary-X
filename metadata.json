@@ -1,0 +1,6 @@
+{
+  "name": "HistoBoundary-X",
+  "description": "An uncertainty-aware cross-tile instance reconciliation workstation for scalable nuclei segmentation in whole-slide histopathology images.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

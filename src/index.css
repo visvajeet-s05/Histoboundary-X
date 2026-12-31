@@ -1,0 +1,174 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-obsidian-950: #020609;
+  --color-obsidian-900: #040c11;
+  --color-obsidian-850: #07141a;
+  --color-obsidian-800: #0b1d25;
+
+  --color-navy-950: #03080b;
+  --color-navy-900: #040c11;
+  --color-navy-800: #0a1b22;
+  --color-navy-700: #13313c;
+
+  --color-teal-accent: #0f766e;
+  --color-teal-bright: #2dd4bf;
+  --color-cyan-glow: #38bdf8;
+  --color-violet-glow: #a78bfa;
+}
+
+:root {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature Astra Obsidian-Teal Atmospheric Canvas (Genesys + NUORBIT inspired) */
+.hbx-ambient-bg {
+  background-color: #f8fafc;
+}
+html.dark .hbx-ambient-bg {
+  background-color: #03080b;
+  background-image:
+    radial-gradient(60% 42% at 72% -4%, rgba(20, 184, 166, 0.14) 0%, rgba(15, 118, 110, 0.04) 48%, transparent 78%),
+    radial-gradient(45% 40% at 12% 18%, rgba(56, 189, 248, 0.07) 0%, transparent 70%),
+    radial-gradient(50% 40% at 88% 92%, rgba(139, 92, 246, 0.06) 0%, transparent 70%);
+}
+
+/* Precision frosted scientific glass surface */
+.hbx-glass {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+html.dark .hbx-glass {
+  background: linear-gradient(180deg, rgba(9, 23, 30, 0.80) 0%, rgba(4, 12, 17, 0.86) 100%);
+  border-color: rgba(94, 234, 212, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 rgba(153, 246, 228, 0.09),
+    0 12px 36px -18px rgba(0, 0, 0, 0.72);
+}
+
+/* Subtle micro optical reticle background pattern */
+.hbx-reticle-grid {
+  background-image:
+    linear-gradient(to right, rgba(45, 212, 191, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(45, 212, 191, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Glowing optical CTA pill */
+.hbx-cta-glow {
+  box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.35), 0 0 22px -4px rgba(20, 184, 166, 0.45);
+}
+.hbx-cta-glow:hover {
+  box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.55), 0 0 28px -2px rgba(45, 212, 191, 0.62);
+}
+
+/* Precision corner registration brackets (Genesys optical instrument framing) */
+.hbx-hud-brackets::before,
+.hbx-hud-brackets::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 20;
+  border-color: rgba(94, 234, 212, 0.55);
+}
+.hbx-hud-brackets::before {
+  top: 10px;
+  left: 10px;
+  border-top: 1.5px solid;
+  border-left: 1.5px solid;
+}
+.hbx-hud-brackets::after {
+  top: 10px;
+  right: 10px;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+}
+
+/* Travelling optical telemetry pulse along horizontal pipeline rail */
+@keyframes hbx-rail-pulse {
+  0% {
+    left: -12%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: 102%;
+    opacity: 0;
+  }
+}
+.hbx-rail-pulse {
+  position: absolute;
+  top: -1px;
+  width: 14%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #5eead4, #38bdf8, transparent);
+  box-shadow: 0 0 12px rgba(94, 234, 212, 0.85);
+  animation: hbx-rail-pulse 4.2s linear infinite;
+}
+
+/* Precision scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(45, 212, 191, 0.45);
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(45, 212, 191, 0.16);
+}
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(45, 212, 191, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+input[type="range"] {
+  accent-color: #14b8a6;
+}

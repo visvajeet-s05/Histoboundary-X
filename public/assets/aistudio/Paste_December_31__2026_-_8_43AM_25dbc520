@@ -1,0 +1,1471 @@
+# **HistoBoundary-X — Complete Research, Development and Deployment Blueprint**
+
+
+
+Recommended development strategy
+
+&#x20;Research-grade medical computer vision system
+
+
+
+**Final project title**
+
+*HistoBoundary-X: An Uncertainty-Aware Cross-Tile Instance Reconciliation Framework for Scalable Nuclei Segmentation in Whole-Slide Histopathology Images*
+
+My recommendation is to build HistoBoundary-X as a complete research software platform—not simply a website that uploads an image and displays YOLO predictions.
+
+The finished project should have three integrated parts:
+
+1. **Research engine:** The actual computer-vision algorithms for nuclei segmentation, cross-tile cell matching, boundary refinement and uncertainty estimation.
+2. **Professional application:** A high-quality interface for uploading slides, configuring experiments, inspecting cell masks, reviewing uncertain regions and comparing algorithms.
+3. **Scientific evaluation system:** Reproducible experiments, baseline comparisons, performance metrics, visual evidence and exportable research reports.
+
+The distinction is important: Google AI Studio and Antigravity can accelerate application development, but the scientific contribution must come from your implemented algorithms and experimental evidence.
+
+## **1. First, define exactly what we are building**
+
+[Nucleus Instance Segmentation - TIA Toolbox 1.6.0 Documentation](https://images.openai.com/static-rsc-4/JTwmo7jw83VoybT5D6l2r8aHMsUlBJp5M5zy6tFbhFVGJ5ZmBdaO25eQ-4_Tgk_OOKa8NXQcwmwzjXPEpzd-vUv2DoxFvN97F2jXq71yFQ2dvGPOgx-DiIE5Hu6fObHpz2nyK1pFbwqdxQ98k_GSFcfPaRtw4yhby9T3Td4xzVQ?purpose=inline)
+
+[Microscopy image segmentation via point and shape regularized data synthesis | NYU Tandon School of Engineering](https://images.openai.com/static-rsc-4/ywpehRUOjp4H2h4ljWo_j2L_F2HiVnFZhyZpOmUICMN3aZH128w1Z2Bjv0j4zw46E4CuySOTXlzw6N2btuKb7iViX0mKPPkZxmbrTzmSpbe0auufXxJd0hNRlHtrU5rpDGekt5PXRV79vpUwXrJaXE7VRuqnrshZd1_bXAJbPX8?purpose=inline)
+
+[Slideflow Studio: Live Visualization — slideflow 3.0.0 documentation](https://images.openai.com/static-rsc-4/7FVYK4Fuhun_YcP70D9-bdbzwoy2jQ1MfxtVRUUlnmRiwmmRKc29MVqsBXH6GLfs3TY9I_FD435aGUrP6GKYhcXuv3CKybA26Eibz1k9n7PzbTf-8YeP3msauHg6uUbe5c_H_I2o-i7z66TKP1UXYZBDtxzg7A30VCu3ChRXp6A?purpose=inline)
+
+[Checking your browser - reCAPTCHA](https://images.openai.com/static-rsc-4/0pE6YeGy61jRCqOtF-BMKhCZHWFHfBsWHefl1E-EyBLTJ75x3wFyullA7Pd0P2fECmUBIWNtzWQJqdU_l1iTb9MNQqweIquUPK1sTElZv7Cw7QeFYrw493X76UCW5g5gyAkH_ZFqzGE8ZZhV6rpb3ua1-IWNjLbkqydDFh-p2a0?purpose=inline)
+
+16
+
+### **The real research problem**
+
+A whole-slide histopathology image may contain millions of pixels and thousands of nuclei. Processing the entire slide at once can require excessive memory, so the image is divided into smaller tiles.
+
+This creates several problems:
+
+- A nucleus can be divided between two neighbouring tiles.
+- The same nucleus can be detected in more than one tile.
+- Two nearby nuclei can be incorrectly merged.
+- Predicted boundaries can become inconsistent across tile borders.
+- Some nuclei are too ambiguous for reliable reconstruction.
+
+### **Our proposed solution**
+
+HistoBoundary-X will process each tile, identify individual nuclei, match corresponding cell fragments across neighbouring tiles, refine the reconstructed boundaries and estimate uncertainty.
+
+The system should produce:
+
+- A slide-level nuclei instance map.
+- Unique identifiers for reconstructed nuclei.
+- Duplicate and fragmentation statistics.
+- Boundary quality measurements.
+- Uncertainty maps.
+- An explicit inconclusive status for unreliable reconstructions.
+
+**Our central research question:**
+
+Can cross-tile identity reconciliation, boundary consistency constraints and uncertainty-aware reconstruction improve whole-slide nuclei segmentation compared with conventional independent tile segmentation and stitching?
+
+This question should guide the entire implementation.
+
+## **2. The final system architecture**
+
+## **HistoBoundary-X architecture**
+
+**USER APPLICATION**
+
+Slide upload · Experiment configuration · Visual analytics
+
+**1. Whole-slide image ingestion**
+
+OpenSlide · Metadata · Resolution · Tissue detection
+
+**2. Image preprocessing and tiling**
+
+Colour normalization · Overlapping tiles · Spatial coordinates
+
+**3. Nuclei instance segmentation**
+
+HoVer-Net baseline · Instance masks · Contour extraction
+
+**4. Proposed cross-tile instance reconciliation**
+
+Fragment matching · Duplicate removal · Identity assignment
+
+**5. Boundary consistency refinement**
+
+Geometric constraints · Contour refinement · Overlap resolution
+
+**6. Uncertainty and reliability assessment**
+
+Prediction uncertainty · Calibration · Abstention
+
+**SLIDE-LEVEL RESEARCH OUTPUT**
+
+Cell instances · Boundaries · Uncertainty · Metrics · Reports
+
+The application should also contain a separate experimental evaluation pipeline that compares the proposed method with baseline methods using identical test data.
+
+## **3. Research foundation: what we should implement and compare**
+
+Before writing code, we need to make an important scientific distinction.
+
+**HistoBoundary-X is not a new nuclei detector.** Its main proposed contribution is what happens *after* individual nuclei have been detected: reconciling their identities and boundaries across tile boundaries, while measuring reconstruction uncertainty.
+
+### **Existing research to use as foundations**
+
+| Existing method                                                                                         | What it contributes                                                      | How we use it                             |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------- |
+| [HoVer-Net](https://www.sciencedirect.com/science/article/pii/S1361841519301045?utm_source=chatgpt.com) | Nuclei instance segmentation using horizontal and vertical distance maps | Initial segmentation baseline             |
+| [HoVer-NeXt (2024)](https://proceedings.mlr.press/v250/baumann24a.html?utm_source=chatgpt.com)          | Efficient nuclei segmentation and classification                         | Strong efficiency and accuracy comparison |
+| Mask R-CNN                                                                                              | Instance-level object segmentation                                       | Alternative segmentation baseline         |
+| Overlap-based stitching                                                                                 | Matches duplicate predictions in overlapping tiles                       | Simple stitching baseline                 |
+| Calibrated ensemble uncertainty (2023)                                                                  | Measures and calibrates uncertainty in medical image segmentation        | Foundation for our uncertainty module     |
+
+HoVer-NeXt is particularly important: its authors report competitive PanNuke performance and substantial speed improvements over earlier pipelines. We should not claim our system is faster or more accurate without directly testing it.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://proceedings.mlr.press\&sz=32)
+
+Proceedings of Machine Learning Research+2
+
+
+
+### **The three proposed research contributions**
+
+Contribution 1
+
+**Cross-tile identity reconciliation**
+
+Determine whether two partial detections from neighbouring tiles belong to the same nucleus or represent separate nuclei.
+
+Contribution 2
+
+**Boundary-consistent reconstruction**
+
+Combine matched instance masks and boundary information to generate a coherent nucleus representation without introducing false merges.
+
+Contribution 3
+
+**Uncertainty-aware reliability screening**
+
+Measure uncertainty in segmentation and cross-tile matching, then flag unreliable cases instead of forcing a reconstruction.
+
+These are proposed contributions that require a literature novelty audit. Do not describe them as globally unprecedented until the audit is complete.
+
+### **The key algorithm we should develop**
+
+The cross-tile algorithm should work as follows:
+
+1. Extract each nucleus instance from each tile, preserving its global slide coordinates.
+2. Identify candidate pairs from overlapping or neighbouring tiles.
+3. Calculate matching features: spatial overlap, centroid distance, area ratio, contour compatibility and shape similarity.
+4. Build a graph in which each node is a tile-local nucleus instance and each candidate edge represents a possible identity match.
+5. Apply constrained matching to avoid merging adjacent but distinct nuclei.
+6. Fuse accepted instances and their boundary probabilities.
+7. Calculate uncertainty and abstain when the evidence is insufficient.
+
+An important design decision: duplicate detections in overlapping tiles and fragments in non-overlapping tiles are different problems. The algorithm must handle them separately. A simple IoU threshold is not enough.
+
+## **4. Dataset strategy — the foundation of the research**
+
+Do not start with random images downloaded from Google. Use public datasets with genuine instance-level annotations.
+
+[PanNuke Dataset: Complete Processing Pipeline from Raw to Ready | by Sai Chandana Koganti | Medium](https://images.openai.com/static-rsc-4/EbAUJsA4MJdNCMBCa-GOJ9hxJVKp39BV622QXm1CNTIariU6Sv-qINfcoljpxDulicGWpR1Nfubht7p5qiFTxJK2biBh8KYMS6Nu4JF38CLruK-9SkHmlnpd1RiOIVmS_JT-3lNdautSlx4N886-Po5QWm5vz9AlblIYW7iozvo?purpose=inline)
+
+**1. [PanNuke](https://arxiv.org/abs/2003.10778?utm_source=chatgpt.com)**
+
+Primary training dataset
+
+- Multiple tissue types.
+- Nuclei instance masks and classes.
+- Useful for training and evaluating segmentation.
+- Its patches also permit controlled synthetic tile-boundary experiments.
+
+[| Segmentation results of UNet and Han-Net in MoNuSeg dataset. | Download Scientific Diagram](https://images.openai.com/static-rsc-4/ZAF0S7vqy-wyiZBICipqrl4xuuDtewL5k8KYRPKXM3o3TowTEjYVQ8Yd0Oj0IQ7z-3IsXzKbS3znlceudQeQsbX0l0x8Rqe8UVNvQRUR3mhsdcrbQZV4IEjDia5M1QsofkoEBC13IzubNP_mfcLX29zYTl-r49Lx4JQfaRgVe1A?purpose=inline)
+
+**2. [MoNuSeg](https://monuseg.grand-challenge.org/Data/?trk=article-ssr-frontend-pulse_little-text-block\&utm_source=chatgpt.com)**
+
+External validation
+
+- Multi-organ and multi-hospital images.
+- Nuclei boundary annotations.
+- Useful for checking generalization beyond the training dataset.
+
+[Lizard: A Large-Scale Dataset for Colonic Nuclear Instance Segmentation and Classification](https://images.openai.com/static-rsc-4/-jOn0NgTZVwvFhsOEk6DZORHAN9zxx9k1ICZo63xnwiFOwC1AxEhE6va4fBy-miXcozZQz73elJ9ux6k2qqjj5H__1CCXez868UOiOnN18rSxp0kCvzajx5F8LRaqKWfzMWQu57R4rmj8GdiegQGHlsuDqQd7LRViEFDinmg2Vw?purpose=inline)
+
+**3. [CoNSeP / HoVer-Net dataset resources](https://warwick.ac.uk/fac/cross_fac/tia/data/hovernet/?utm_source=chatgpt.com)**
+
+Additional validation
+
+- Colorectal tissue images.
+- Nuclei instance annotations and classes.
+- Useful for testing performance on a different tissue distribution.
+
+PanNuke contains annotations from 19 tissue types, making it a useful starting point for studying variation across tissues. MoNuSeg was collected across different organs and hospitals, making it useful for testing generalization.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arXiv+1
+
+
+
+**One critical limitation:** PanNuke consists of relatively small annotated patches, not a complete set of massive whole-slide images with exhaustive slide-level labels. We can use it to create a controlled tile-boundary benchmark, but we must not claim that this alone proves performance on full clinical whole-slide images.
+
+### **Recommended experimental dataset design**
+
+| Dataset                   | Purpose                               | Use                 |
+| ------------------------- | ------------------------------------- | ------------------- |
+| PanNuke                   | Model training and primary evaluation | Main experiments    |
+| MoNuSeg                   | Cross-dataset generalization          | External testing    |
+| CoNSeP                    | Additional tissue-specific testing    | Robustness testing  |
+| Public whole-slide images | Large-image processing demonstration  | Scalability testing |
+
+For the synthetic tile-boundary benchmark, divide annotated images into smaller tiles at several grid positions and overlap settings. The original instance IDs provide the reference for evaluating whether the system correctly reconstructs each cell.
+
+Do not split tiles from the same original image between training and test sets. Split by original image, patient or slide first to avoid data leakage.
+
+### **Dataset access and licensing**
+
+- [PanNuke official dataset page](https://jgamper.github.io/PanNukeDataset/?utm_source=chatgpt.com)
+- [MoNuSeg dataset page](https://monuseg.grand-challenge.org/Data/?trk=article-ssr-frontend-pulse_little-text-block\&utm_source=chatgpt.com)
+- [OpenSlide Python documentation](https://openslide.org/api/python/?utm_source=chatgpt.com)
+
+Check the current licence and permitted usage of each source before redistributing data or using it commercially.
+
+## **5. Technology stack — what we should actually use**
+
+Do not force every task into one programming language or one AI model.
+
+The research engine should be Python-based, while the application can be built with a modern web stack.
+
+| Layer               | Recommended technology             | Responsibility                   |
+| ------------------- | ---------------------------------- | -------------------------------- |
+| Frontend            | React + TypeScript                 | User interface                   |
+| UI styling          | Tailwind CSS                       | Professional design              |
+| Image viewer        | OpenSeadragon or equivalent        | Large-slide viewing              |
+| Charts              | Recharts                           | Research metrics                 |
+| Backend             | Python + FastAPI                   | API and experiment management    |
+| Image processing    | OpenCV + NumPy                     | Image and contour processing     |
+| Slide processing    | OpenSlide                          | Large WSI reading                |
+| Deep learning       | PyTorch                            | Nuclei segmentation              |
+| Baseline model      | HoVer-Net / HoVer-NeXt             | Segmentation comparison          |
+| Scientific analysis | SciPy + scikit-learn               | Matching and statistics          |
+| Storage             | SQLite initially, PostgreSQL later | Experiments and metadata         |
+| File storage        | Local disk initially               | Slide and result files           |
+| Deployment          | Docker                             | Reproducible execution           |
+| Version control     | GitHub                             | Source control and collaboration |
+
+OpenSlide is particularly important because whole-slide images can occupy tens of gigabytes uncompressed. It allows selected regions to be read at an appropriate resolution instead of loading the entire slide into memory.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://openslide.org\&sz=32)
+
+OpenSlide Python 1.4.7 documentation+1
+
+
+
+**Important technology decision:** Do not use a Gemini vision API as your nuclei segmentation model. Use trained PyTorch models for actual scientific predictions. Gemini should help build the software, not generate unvalidated medical segmentation results.
+
+# **6. How to use Google AI Studio and Antigravity together**
+
+This is the development strategy I recommend.
+
+[File:Google AI Studio icon (May 2026).svg - Wikimedia Commons](https://images.openai.com/static-rsc-4/kkr5YbbLnmakUiwKGDCQICDd1BYfRfRaKFPvthwH-tsItT7EGjTKHLE9acLAi8_zKYMR29x-MoRMSHlIJR2alDCm_65Tr8gWl6h8ScD_U1DSMPWBdxpatPA9IgBg3j5pCObvEwCq4sdodAzanu_aE9lMXOU8fOAFTkurdJecC6M?purpose=inline)
+
+**Google AI Studio — Application creation**
+
+- Generate the initial React application.
+- Create dashboard and interface components.
+- Develop frontend interactions.
+- Connect the application to the backend.
+- Export the code or sync it through GitHub.
+
+  [Google AI Studio Build documentation](https://ai.google.dev/gemini-api/docs/aistudio-build-mode?authuser=467\&utm_source=chatgpt.com)
+
+[Google Antigravity — Coding Agents | AI Landscape](https://images.openai.com/static-rsc-4/xTqW12yYRJ8-uD6k9lelg8izje8HgaebsCsoRGoRsD6zvbfuYfjlpUntxANJHqxxEtAk_QactdqrK-WXWXVjJtKMicBCQW18_uyzgouFmtHh8hnUXhdBrxaZPFt-WS9_xgvc3Q5RGdxU_XMlA3IH1yyWZiDryJjXY8A2PbZX8m0?purpose=inline)
+
+**Google Antigravity — Engineering and implementation**
+
+- Build the Python backend.
+- Implement segmentation and research algorithms.
+- Manage dependencies and model weights.
+- Run experiments and unit tests.
+- Inspect code changes and fix errors.
+- Perform browser-based application testing.
+
+  [Antigravity getting started](https://antigravity.google/docs/getting-started/?tab=ide\&utm_source=chatgpt.com)
+
+Google AI Studio Build supports full-stack web application generation, including React frontend and Node.js server functionality, with GitHub integration and export options. Antigravity supports multi-file development, implementation plans, reviewable code changes and verification workflows.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://ai.google.dev\&sz=32)
+
+Google AI+2
+
+
+
+### **The recommended division of work**
+
+| Task                           | Tool                               |
+| ------------------------------ | ---------------------------------- |
+| Initial visual design          | Google AI Studio                   |
+| Dashboard and UI               | Google AI Studio                   |
+| Backend architecture           | Antigravity                        |
+| Python algorithms              | Antigravity                        |
+| Model integration              | Antigravity                        |
+| Unit testing                   | Antigravity                        |
+| Full application integration   | Both                               |
+| Browser and end-to-end testing | Antigravity                        |
+| Final deployment               | Cloud Run or another suitable host |
+
+**My recommendation:** Use GitHub as the single source of truth. Do not independently generate two different versions of the same application in both tools. That creates conflicting files and inconsistent code.
+
+# **7. Complete development phases**
+
+I recommend building this in 12 phases. Each phase must have a working deliverable and verification criteria before the next phase begins.
+
+1. **Phase 0 — Research specification and novelty audit**
+
+   Define the research question, baselines, datasets, contributions and evaluation protocol.
+
+   Deliverables:
+   - Research specification.
+   - Literature comparison.
+   - Dataset and licence register.
+   - Baseline implementation plan.
+   - Research gap and novelty statement.
+
+   Acceptance: Every claimed contribution has a defined experiment that can test it.
+2. **Phase 1 — Repository and engineering foundation**
+
+   Create the complete project structure, Python environment, React application, FastAPI service and GitHub repository.
+
+   Deliverables:
+   - Working frontend.
+   - Working backend health endpoint.
+   - Configuration files.
+   - Dependency lock files.
+   - Automated test framework.
+
+   Acceptance: Frontend and backend start independently and communicate successfully.
+3. **Phase 2 — Dataset ingestion and preprocessing**
+
+   Implement image upload, format validation, metadata extraction, thumbnail generation, tissue-region detection and tile generation.
+
+   Initial formats: PNG, JPEG and TIFF. Add SVS and NDPI using OpenSlide.
+
+   Acceptance: The system processes a sample image without loading a complete WSI into memory.
+4. **Phase 3 — Baseline nuclei segmentation**
+
+   Integrate a pretrained HoVer-Net or HoVer-NeXt model, depending on verified model availability and licensing.
+
+   Implement:
+   - Model loading.
+   - Image normalization.
+   - Instance mask generation.
+   - Contour extraction.
+   - Nucleus ID assignment.
+   - Baseline visualizations.
+
+   Acceptance: Model output can be compared with ground-truth instance masks on a fixed validation set.
+5. **Phase 4 — Overlapping tile processing**
+
+   Generate tiles using configurable size and overlap. Preserve original slide coordinates and map every tile-local detection into global coordinates.
+
+   Test multiple tile sizes and overlaps.
+
+   Acceptance: The system can identify the same object appearing in multiple overlapping tiles without losing its coordinate information.
+6. **Phase 5 — Cross-tile instance reconciliation**
+
+   This is the first major proposed research module.
+
+   Implement candidate generation, similarity scoring, graph construction, constrained matching and duplicate suppression.
+
+   Acceptance: Demonstrate fewer duplicate and fragmented instances than the independent-tile and simple-stitching baselines, without increasing incorrect cell merges.
+7. **Phase 6 — Boundary consistency refinement**
+
+   Implement mask fusion, contour refinement, overlap resolution and boundary continuity checks.
+
+   Acceptance: Measure improvements in boundary quality and seam-specific segmentation metrics.
+8. **Phase 7 — Uncertainty and reliability module**
+
+   Implement uncertainty estimation, calibration and abstention.
+
+   Acceptance: Uncertain reconstructions are identified; the system demonstrates a measurable risk-coverage relationship on held-out data.
+9. **Phase 8 — Research evaluation engine**
+
+   Run baseline comparisons, ablation studies, external dataset testing, parameter sensitivity and statistical analysis.
+
+   Acceptance: Results are generated from reproducible experiments and saved with configuration and model versions.
+10. **Phase 9 — Professional application integration**
+
+    Connect the frontend to real processing endpoints. Implement experiment history, slide viewer, overlay controls, metrics and export functions.
+
+    Acceptance: No mock predictions, hardcoded results or placeholder processing in the actual analysis workflow.
+11. **Phase 10 — Verification and robustness**
+
+    Test large uploads, corrupt files, unsupported formats, interrupted jobs, memory limits, empty tissue regions, overlapping detections and failed model loading.
+
+    Acceptance: All critical tests pass and failure states are understandable to users.
+12. **Phase 11 — Deployment and research documentation**
+
+    Package the system, document reproducibility, create a demonstration dataset, prepare the research paper and produce the final presentation.
+
+    Acceptance: Another researcher can reproduce the documented experiments using the supplied configuration and data instructions.
+
+# **8. The actual research algorithm — the most important part**
+
+This is where we must go beyond simply connecting existing AI models.
+
+## **Module A: Cross-tile identity reconciliation**
+
+[TileExporter using bounding box - Usage & Issues - Image.sc Forum](https://images.openai.com/static-rsc-4/ZSQBDfui2Z3g16MRIHSD32wViPkNhKNcVFS3fqAwj5GhJDNHJACrGuLtXwxoctnuLJvpGZR9mEWidozF2mhko1JDXV_RRgyoc-jmnnxuB3n73rmVGA60fTAi3JpZXwRftKBhr_FRLw6f_aWwu9dzjWPc5Gf2VGuVnII70z9SoOE?purpose=inline)
+
+[forum.image.sc](https://forum.image.sc/t/tileexporter-using-bounding-box/48444?utm_source=chatgpt.com)
+
+Suppose the same nucleus appears in two overlapping tiles.
+
+Tile A produces instance 17. Tile B produces instance 9.
+
+The system must determine whether they represent:
+
+- The same nucleus detected twice.
+- Two fragments of one nucleus.
+- Two separate neighbouring nuclei.
+
+We should not use centroid distance alone.
+
+### **Proposed matching features**
+
+| Feature               | What it measures                               |
+| --------------------- | ---------------------------------------------- |
+| Spatial overlap       | How much the two predicted masks overlap       |
+| Centroid distance     | Distance between predicted nucleus centres     |
+| Area ratio            | Difference between predicted instance areas    |
+| Contour compatibility | Whether boundary shapes can plausibly join     |
+| Shape similarity      | Whether the fragments have compatible geometry |
+| Appearance similarity | Whether local image features support a match   |
+
+A matching model can combine these features into a score:
+
+\\[ S\_{ij}=\sum\_{k=1}^{m}w_k f_k(i,j) \\]
+
+Where:
+
+- \\(S\_{ij}\\) = matching score for instances \\(i\\) and \\(j\\).
+- \\(f_k\\) = normalized matching features.
+- \\(w_k\\) = learned or calibrated feature weights.
+
+This score is only a starting point. The actual system should learn or calibrate its matching thresholds using training and validation data.
+
+### **Matching algorithm**
+
+1. Generate candidate pairs only between spatially adjacent tiles.
+2. Calculate pairwise matching scores.
+3. Remove geometrically impossible matches.
+4. Solve a constrained matching problem.
+5. Resolve conflicting assignments.
+6. Assign a global nucleus identity.
+7. Record rejected and uncertain matches.
+
+Use bipartite matching or a minimum-cost assignment formulation where appropriate. For complex multi-fragment associations, investigate graph-based clustering with explicit constraints.
+
+**Critical safeguard:** A pair of adjacent nuclei must never be merged merely because their contours are close.
+
+## **Module B: Boundary consistency refinement**
+
+Once the system identifies which detections belong together, it must generate a reliable mask.
+
+Proposed operations:
+
+- Coordinate transformation to global slide space.
+- Overlap-aware mask fusion.
+- Probability-weighted boundary fusion.
+- Contour consistency checking.
+- Small-gap and boundary discontinuity detection.
+- Conflict resolution between neighbouring instances.
+
+The refinement algorithm should preserve instance separation. Morphological closing must not blindly merge adjacent nuclei.
+
+A useful additional output is a seam-error map showing where boundary discontinuities remain.
+
+## **Module C: Uncertainty estimation**
+
+This should be a real uncertainty mechanism, not simply a coloured confidence score.
+
+We should calculate two different uncertainty types:
+
+1. **Segmentation uncertainty:** The model is unsure about the pixels belonging to a nucleus.
+2. **Reconciliation uncertainty:** The system is unsure whether two detections represent the same nucleus.
+
+Recommended starting methods:
+
+- Deep ensembles or Monte Carlo dropout for segmentation uncertainty.
+- Variation in matching scores for reconciliation uncertainty.
+- Calibration on a separate validation split.
+- Selective prediction with an explicit abstention threshold.
+
+The calibrated uncertainty literature shows why raw neural-network confidence cannot automatically be treated as a reliable probability.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.sciencedirect.com\&sz=32)
+
+ScienceDirect
+
+
+
+### **Final decision logic**
+
+**Reconstruction reliability**
+
+Reliable
+
+**Accept reconstruction**
+
+Matching and boundary evidence satisfy validated acceptance criteria.
+
+Uncertain
+
+**Flag for review**
+
+Matching or boundary confidence is insufficient.
+
+Rejected
+
+**Do not merge**
+
+Evidence indicates incompatible instances or an invalid association.
+
+The thresholds must be selected using validation data and documented before final test evaluation.
+
+## **9. Research evaluation — how we prove the project works**
+
+A project intended for publication cannot rely on screenshots or visual demonstrations alone.
+
+We need to prove the proposed method improves measurable outcomes.
+
+### **A. Baseline comparisons**
+
+At minimum, implement these four experimental configurations:
+
+| Experiment | Method                                                           |
+| ---------- | ---------------------------------------------------------------- |
+| B1         | Independent tile segmentation without stitching                  |
+| B2         | Segmentation with simple overlap-based duplicate removal         |
+| B3         | Segmentation with conventional overlap stitching and mask fusion |
+| P1         | Proposed HistoBoundary-X reconciliation and refinement           |
+
+Use the same segmentation model, input images and test split wherever possible. Add HoVer-NeXt as a separate segmentation baseline if its implementation and model weights are available and compatible.
+
+### **B. Performance metrics**
+
+| Research aspect          | Metric                                     |
+| ------------------------ | ------------------------------------------ |
+| Nuclei segmentation      | Dice, instance F1                          |
+| Instance quality         | AJI+, Panoptic Quality (PQ)                |
+| Boundary quality         | Boundary F-score                           |
+| Duplicate detections     | Duplicate-instance rate                    |
+| Fragmented nuclei        | Split-instance rate                        |
+| Incorrect merges         | Merge-error rate                           |
+| Cross-tile matching      | Identity matching precision, recall and F1 |
+| Uncertainty              | Expected Calibration Error, Brier score    |
+| Abstention               | Risk-coverage curve                        |
+| Computational efficiency | Processing time, memory consumption        |
+
+We must define each custom metric precisely, including its numerator, denominator and matching rule. For example, duplicate-instance rate should count extra predicted identities for one reference nucleus, not every incorrect pixel.
+
+### **C. Ablation study**
+
+This is especially important for demonstrating your individual contribution.
+
+| Experiment | Cross-tile matching | Boundary refinement | Uncertainty | Purpose                     |
+| ---------- | ------------------- | ------------------- | ----------- | --------------------------- |
+| A1         | No                  | No                  | No          | Base performance            |
+| A2         | Yes                 | No                  | No          | Matching contribution       |
+| A3         | Yes                 | Yes                 | No          | Boundary contribution       |
+| A4         | Yes                 | No                  | Yes         | Uncertainty contribution    |
+| A5         | Yes                 | Yes                 | Yes         | Complete proposed framework |
+
+This allows you to demonstrate which modules actually contribute to improvements.
+
+### **D. Robustness experiments**
+
+Test the algorithm under:
+
+- Different tile sizes.
+- Different overlap percentages.
+- Different tissue types.
+- Different stain appearances.
+- Different nucleus densities.
+- Different boundary truncation conditions.
+- Low-quality or ambiguous image regions.
+
+### **E. Statistical validation**
+
+Report:
+
+- Mean and standard deviation.
+- Confidence intervals.
+- Per-image and per-tissue results.
+- Paired statistical comparisons where appropriate.
+- Multiple-run variation for stochastic models.
+
+Do not report only the best result.
+
+### **Suggested target metrics**
+
+These are development goals, not promised results or acceptance thresholds:
+
+- Reduce duplicate and split-instance errors relative to simple stitching.
+- Improve seam-region boundary F-score.
+- Avoid a substantial increase in false merges.
+- Maintain competitive overall instance segmentation quality.
+- Demonstrate calibrated uncertainty and useful abstention behaviour.
+- Report the additional computation introduced by reconciliation.
+
+**The most important result:** HistoBoundary-X should show a measurable improvement specifically in the difficult regions near tile boundaries, not merely a higher overall Dice score.
+
+# **10. The complete application — what the user should see**
+
+I recommend a professional scientific workstation design, not a generic admin dashboard.
+
+The application should have these 10 screens.
+
+[Aurora 3D Tissue Imaging Platform | Digital Pathology & AI Imaging — Alpenglow Biosciences](https://images.openai.com/static-rsc-4/dkWyjJw-b0qdauDn0K6Owga80w-BLCiCTLEXKYAjPxJ0qpyePyIuuke_wVuzQmIvjyyvRwtNrn2OrC_pXpmadOxT2aQZwWJ34ZLpLWiWFczcwIB3LQqK_LRMBlul_3lQZ9Kth2GzsLEDD1vsDCPpRxzrUZ4vY2zCk2JaqnHI1E0?purpose=inline)
+
+**01. Research Dashboard**
+
+- Project overview.
+- Processed slides.
+- Completed experiments.
+- Segmentation statistics.
+- Recent research activity.
+
+[PathPresenter Public | PathPresenter | PathPresenter](https://images.openai.com/static-rsc-4/U2sW65CpSAvgUl3SkK2H82SBLCYmqFe_ABNbIOuHjCNkSoWK-TFnnVU8U1K_5Wc6rTokS8fH8823Kpdyv7KT-VgFX8BTK58xK2ywRL2K0dH_dfqk26Brn7bX6N7U2yKouaVm2I-HPU6cmV7UTEC7gdiFTc65QrgiONnly06BYzI?purpose=inline)
+
+**02. Slide Upload and Dataset Manager**
+
+- Upload image and WSI.
+- Format validation.
+- Metadata and resolution.
+- Dataset management.
+- Processing status.
+
+[Slideflow Studio: Live Visualization — slideflow 3.0.0 documentation](https://images.openai.com/static-rsc-4/7FVYK4Fuhun_YcP70D9-bdbzwoy2jQ1MfxtVRUUlnmRiwmmRKc29MVqsBXH6GLfs3TY9I_FD435aGUrP6GKYhcXuv3CKybA26Eibz1k9n7PzbTf-8YeP3msauHg6uUbe5c_H_I2o-i7z66TKP1UXYZBDtxzg7A30VCu3ChRXp6A?purpose=inline)
+
+**03. Whole-Slide Viewer**
+
+- Zoom and pan.
+- Tissue overview.
+- Tile grid overlay.
+- Region selection.
+- Coordinate inspection.
+
+[HoverNet：自动化细胞核分割与特征分析-CSDN博客](https://images.openai.com/static-rsc-4/uiW0JYGsNaE0jQt1cVaem6qzFUz5J-goH1ATMK_zyG0I0Fj--DjBFeVolpQsfVVLv0SNuV1uwvJg9934kfM2mO5n5kjDI-xSq1ZhewVpbdTq-REvjS6ajOrzzX4E55TrQP6XwivYgZF0M8DlGCfRZg-KfnQZ4C0oyQi3SKeIKX4?purpose=inline)
+
+**04. Nuclei Segmentation Studio**
+
+- Original image.
+- Predicted nuclei masks.
+- Individual cell selection.
+- Instance IDs.
+- Baseline comparison.
+
+[A comparative analysis of pairwise image stitching techniques for microscopy images | Scientific Reports](https://images.openai.com/static-rsc-4/XF-jbinIvcOGzijcLXUoUgI6bQ7L37LxT0r3T4ovRGwC3u3Q-RYjfyxsOcoxCAtLQ5MNGcFJRoFm6zgDG604STea5k15XuOMXwkDrvJKLYFzxk35HVBYCCt6Pi-FWhmT3UeXT6uJ_SZfOxT21TuKOJy0TXmro4TFSxqGUgQMNXw?purpose=inline)
+
+**05. Cross-Tile Reconciliation Studio**
+
+- Neighbouring tile comparison.
+- Candidate matches.
+- Duplicate detection.
+- Identity assignments.
+- Match rejection explanations.
+
+[People | covert-lab-stanford](https://images.openai.com/static-rsc-4/FxvYrqAgevJVfZZskcdKowiSRQshCdDZwzvdvAnZq1HvcBNip6eOC-zLF745OH-t2PE-YbisebJmWylVvDbA5VmvKf1Trsmp6T0PSwNT5myEcaxl5xVPw95GR8N8nGZtq4tRD-SAa0y447-rFrfTMrXFvEARyvVZgy5ux1bJFjY?purpose=inline)
+
+**06. Boundary Analysis Studio**
+
+- Original contours.
+- Refined contours.
+- Seam discontinuity map.
+- Boundary comparison.
+- Before-and-after view.
+
+[Nuclei instance segmentation from histopathology images using Bayesian dropout based deep learning | BMC Medical Imaging | Springer Nature Link](https://images.openai.com/static-rsc-4/12xOTF-V6gOU45ppMXZOwjbA_NToNhK-LN1Ms6R87ar6NKnF4F7skY-GDNC2v9pvIDcNDqabSGLocQbpQ1yH15k690n5yFr4JQBl-c1HdfEIkeWV8olJV88U8lcoQ5Zr9tIsKwamlSbKl8Z_sJmFvRu9UYlneyWswIG9fUp7nzA?purpose=inline)
+
+**07. Uncertainty and Reliability Studio**
+
+- Uncertainty heatmap.
+- Reliable instances.
+- Uncertain instances.
+- Rejected matches.
+- Review queue.
+
+[DAGsHub | Guide to DVC and DAGsHub for Machine Learning Experiment](https://images.openai.com/static-rsc-4/-PSe3cqgRPJ2F81w0Ib4YEXkYjRSSXnyI4fnYqAVadj1c9KjbnFT6rm5PjZcFWDX72Fd8ChZhjHwuNRyBN8dnKfyEH1Uh1TswUE03TLFFu-yJwmsmUcmd-vmfDKj1gKGC_uEQbOtN_eoZXF011iZNv4Mwl4expVhWm0Auf0Bxq0?purpose=inline)
+
+**08. Experiment and Benchmark Center**
+
+- Baseline comparisons.
+- Ablation studies.
+- Metric tables.
+- Parameter configuration.
+- Reproducible experiment history.
+
+[Assay Central — Collaborations](https://images.openai.com/static-rsc-4/dyhnAWDv0NT0bPMEo92vFI2J2_2HFVd02K-zMQMmdIb2yq62BXAxxBYuxbqx---hnVXMqD0sVaOQBbbLYtL1cq3Erkxsxz7TtRWLOYPbxUltJoLe_0EDtqxSOINPanJ-dihxBAk-Gkdv7H685iTMnSZ_DjXuxiFmSjTbokeEdmA?purpose=inline)
+
+**09. Research Analytics**
+
+- Per-tissue analysis.
+- Seam-specific metrics.
+- Error analysis.
+- Calibration curves.
+- Runtime and memory statistics.
+
+[3.7 Let AI Read Your PDF: Instant Paper Analysis](https://images.openai.com/static-rsc-4/NAVhFWlFaAZCMaAfSQrqyEhsqThdUqRjLMVY34xWmCgLHVb8bIdRjfDgCW_GUT5F0qBTMwN7YxvaIgKZVj8pkJx79fl2wbRq0mU0_tXbOYBxrivGABWg2LedBvKnvrlmTe_K-UQpt0PSiqnRRNy9HjFkhJP8HCP3PYaQhzx0-E0?purpose=inline)
+
+**10. Export and Documentation**
+
+- Segmentation masks.
+- Instance-level CSV.
+- GeoJSON or equivalent coordinate output.
+- Experiment configuration.
+- PDF research reports.
+
+### **Design direction**
+
+- Professional dark navy, white and subtle teal.
+- Clean scientific typography.
+- Large image viewing area.
+- Minimal decorative gradients.
+- Clear visual distinction between original image, predicted masks and uncertainty overlays.
+- Smooth zoom, pan and image transitions.
+- Responsive layout.
+- Consistent iconography and spacing.
+
+The slide viewer should be the centrepiece. Avoid filling the application with unnecessary 3D animations: the quality of image inspection and scientific evidence matters much more.
+
+# **11. Backend architecture and project folder structure**
+
+The research engine should run separately from the web interface.
+
+This separation is essential because deep-learning inference and whole-slide image processing require Python libraries and potentially GPU resources. The Google AI Studio-generated Node.js server should not be responsible for running large PyTorch models.
+
+### **Recommended architecture**
+
+**React + TypeScript Frontend**
+
+Dashboard · Viewer · Research interface
+
+**API Gateway / FastAPI**
+
+Authentication · Uploads · Jobs · Experiment control
+
+**Background Job Queue**
+
+Job status · Processing stages · Retry and failure handling
+
+**Image pipeline**
+
+OpenSlide · OpenCV · Tiling
+
+**AI pipeline**
+
+PyTorch · Segmentation · Reconciliation
+
+**Evaluation engine**
+
+Metrics · Experiments · Statistics
+
+**Uncertainty engine**
+
+Calibration · Reliability · Abstention
+
+**Persistent storage**
+
+PostgreSQL / SQLite · Image files · Masks · Experiment artifacts
+
+### **Recommended repository structure**
+
+```plaintext
+HistoBoundary-X/
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── viewers/
+│   │   ├── charts/
+│   │   ├── services/
+│   │   └── types/
+│   └── package.json
+│
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   ├── core/
+│   │   ├── schemas/
+│   │   ├── database/
+│   │   └── services/
+│   ├── workers/
+│   └── main.py
+│
+├── research/
+│   ├── preprocessing/
+│   ├── segmentation/
+│   ├── tile_matching/
+│   ├── boundary_refinement/
+│   ├── uncertainty/
+│   ├── evaluation/
+│   └── baselines/
+│
+├── models/
+│   ├── pretrained/
+│   ├── checkpoints/
+│   └── model_configs/
+│
+├── datasets/
+│   ├── raw/
+│   ├── processed/
+│   └── splits/
+│
+├── experiments/
+│   ├── configs/
+│   ├── results/
+│   ├── metrics/
+│   └── logs/
+│
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── research/
+│
+├── docs/
+│   ├── architecture/
+│   ├── methodology/
+│   ├── experiments/
+│   └── user_guide/
+│
+├── docker/
+├── .env.example
+├── docker-compose.yml
+└── README.md
+```
+
+### **API endpoints to implement**
+
+| API                                 | Purpose                      |
+| ----------------------------------- | ---------------------------- |
+| `POST /api/slides/upload`           | Upload an image or WSI       |
+| `GET /api/slides`                   | List uploaded slides         |
+| `GET /api/slides/{id}/metadata`     | Read image metadata          |
+| `POST /api/experiments`             | Create an experiment         |
+| `POST /api/experiments/{id}/run`    | Start processing             |
+| `GET /api/jobs/{id}`                | Retrieve job status          |
+| `GET /api/slides/{id}/tiles`        | Retrieve tile information    |
+| `GET /api/instances/{id}`           | Retrieve nuclei instances    |
+| `GET /api/reconciliation/{id}`      | Retrieve cross-tile matches  |
+| `GET /api/uncertainty/{id}`         | Retrieve uncertainty results |
+| `GET /api/experiments/{id}/metrics` | Retrieve evaluation results  |
+| `GET /api/experiments/{id}/export`  | Export research artifacts    |
+
+All long-running jobs should run asynchronously. The frontend should display progress by querying job status or receiving job events; it should not keep an HTTP request open throughout slide processing.
+
+### **Storage design**
+
+Start with these entities:
+
+- `users`
+- `slides`
+- `tiles`
+- `experiments`
+- `jobs`
+- `instances`
+- `instance_matches`
+- `uncertainty_records`
+- `evaluation_results`
+- `model_versions`
+
+Each experiment should preserve its input slide ID, dataset split, model version, tile size, overlap, algorithm configuration, random seed, software version and output artifact locations.
+
+This makes the project reproducible rather than just visually impressive.
+
+# **12. Exact implementation prompts for Google AI Studio**
+
+Do not ask AI Studio to build the entire research project in one prompt. It may generate an attractive prototype with incomplete processing logic.
+
+Use separate prompts, and inspect the generated code after every stage.
+
+## **Prompt 1 — Build the professional application**
+
+Build a professional, research-grade web application named HistoBoundary-X.
+
+Project title: An Uncertainty-Aware Cross-Tile Instance Reconciliation Framework for Scalable Nuclei Segmentation in Whole-Slide Histopathology Images.
+
+This is a scientific computer vision research platform, not a generic medical dashboard.
+
+TECHNOLOGY:
+
+- React
+- TypeScript
+- Tailwind CSS
+- Responsive component architecture
+- Recharts for scientific charts
+- A scalable whole-slide image viewer
+- REST API integration with an external Python FastAPI backend
+
+DESIGN:\
+Create a premium scientific workstation interface using dark navy, white and subtle teal. Use clean typography, consistent spacing, restrained animations and professional scientific visualizations.
+
+CREATE THESE PAGES:
+
+1. Research Dashboard
+2. Slide Upload and Dataset Manager
+3. Whole-Slide Viewer
+4. Nuclei Segmentation Studio
+5. Cross-Tile Reconciliation Studio
+6. Boundary Analysis Studio
+7. Uncertainty and Reliability Studio
+8. Experiment and Benchmark Center
+9. Research Analytics
+10. Export and Documentation
+
+CORE REQUIREMENTS:
+
+- Support PNG, JPEG, TIFF and backend-supported WSI formats.
+- Provide upload progress and validation errors.
+- Show slide metadata.
+- Support zoom, pan, tile overlays and segmentation overlays.
+- Allow comparison of original images, predicted masks and refined masks.
+- Show global nucleus identifiers.
+- Show duplicate, fragmented, uncertain and rejected instances.
+- Display experiment configurations and actual evaluation metrics.
+- Support experiment history and downloadable research artifacts.
+
+ENGINEERING RULES:
+
+- Use reusable components.
+- Use typed interfaces.
+- Separate pages, components and API services.
+- Do not hardcode scientific results.
+- Do not generate fake segmentation predictions.
+- Display a clear backend-unavailable state when the Python service is disconnected.
+- Provide loading, empty, error and success states.
+- Include accessible controls and responsive layouts.
+
+Initially implement the frontend with clearly labelled demonstration fixtures only. Keep demonstration data separate from actual experiment results. Prepare the application for integration with a real Python FastAPI research backend.
+
+Before completion, inspect all pages, check navigation, verify responsive behaviour and fix TypeScript and build errors.
+
+## **Prompt 2 — Build the real backend**
+
+Develop the complete Python FastAPI backend for HistoBoundary-X.
+
+Use a modular architecture with separate API, services, database, image-processing, research and job-processing layers.
+
+Implement:
+
+1. Slide upload and format validation.
+2. Image metadata extraction.
+3. OpenCV image preprocessing.
+4. OpenSlide-based whole-slide image reading.
+5. Tissue-region detection.
+6. Overlapping tile generation with configurable tile size and overlap.
+7. Preservation of global slide coordinates.
+8. Model loading and segmentation service interfaces.
+9. Experiment creation and execution.
+10. Asynchronous job management and progress tracking.
+11. Result storage and retrieval.
+12. Structured logging and exception handling.
+
+Use FastAPI, Pydantic, OpenCV, NumPy, OpenSlide, PyTorch and SQLAlchemy.
+
+IMPORTANT:
+
+- Do not implement fake model predictions.
+- Create a clean segmentation model interface.
+- Clearly distinguish an unconfigured model from a successful model prediction.
+- Support CPU execution and optional CUDA acceleration.
+- Validate file size and image formats.
+- Do not load complete large WSI files into RAM.
+- Use configurable storage paths.
+- Add unit and integration tests.
+- Generate an OpenAPI specification.
+- Provide Docker configuration.
+
+Ensure that all endpoints return typed, documented responses and that the backend can be run independently of the React frontend.
+
+## **Prompt 3 — Implement the core research algorithm**
+
+Implement the central research algorithm for HistoBoundary-X: uncertainty-aware cross-tile nuclei instance reconciliation.
+
+Do not replace the algorithm with a simple IoU threshold or ordinary duplicate suppression.
+
+INPUT:
+
+- Tile images.
+- Tile coordinates.
+- Predicted nucleus instance masks.
+- Instance contours.
+- Instance centroids.
+- Instance areas.
+- Segmentation probability maps where available.
+
+IMPLEMENT:
+
+A. Candidate matching
+
+- Generate candidate pairs only between spatially neighbouring tiles.
+- Calculate spatial overlap.
+- Calculate centroid distance.
+- Calculate area ratio.
+- Calculate contour compatibility.
+- Calculate shape similarity.
+- Support appearance features when available.
+- Normalize all matching features.
+
+B. Cross-tile association
+
+- Construct a graph of tile-local nuclei instances.
+- Generate matching scores.
+- Apply constrained assignment.
+- Prevent incompatible neighbouring nuclei from being merged.
+- Distinguish duplicate detections from genuine fragments.
+- Assign global instance identifiers.
+- Record accepted, rejected and uncertain associations.
+
+C. Boundary refinement
+
+- Transform all masks into global slide coordinates.
+- Reconcile overlapping masks.
+- Fuse boundary probabilities where available.
+- Resolve conflicting instance assignments.
+- Preserve separate neighbouring nuclei.
+- Generate refined global instance masks.
+
+D. Uncertainty
+
+- Calculate segmentation uncertainty.
+- Calculate matching uncertainty.
+- Support calibration on validation data.
+- Implement an abstention mechanism.
+- Produce reliable, uncertain and rejected reconstruction labels.
+
+E. Evaluation
+
+- Compare with independent tile segmentation.
+- Compare with simple overlap-based stitching.
+- Calculate duplicate-instance rate.
+- Calculate split-instance rate.
+- Calculate merge-error rate.
+- Calculate cross-tile identity precision, recall and F1.
+- Calculate boundary F-score.
+- Record runtime and memory.
+
+ENGINEERING REQUIREMENTS:
+
+- Modular Python implementation.
+- Type hints.
+- Unit tests for edge cases.
+- Reproducible configurations.
+- No hardcoded research results.
+- No ground-truth information used during inference.
+- Ground truth may be used only for training, validation and evaluation.
+- Document every matching and uncertainty formula.
+
+First produce an implementation plan and algorithm specification. Then implement each module and run the tests.
+
+## **Prompt 4 — Implement uncertainty and reliability evaluation**
+
+Develop the uncertainty estimation and reliability evaluation module for HistoBoundary-X.
+
+Implement separate uncertainty measurements for:
+
+1. Pixel-level nuclei segmentation.
+2. Instance-level mask prediction.
+3. Cross-tile identity association.
+4. Boundary reconstruction.
+
+Evaluate appropriate methods such as deep ensembles, Monte Carlo dropout and test-time augmentation. Select a practical method based on computational cost and validation performance.
+
+Implement:
+
+- Calibration using a dedicated validation set.
+- Expected Calibration Error.
+- Brier score where mathematically appropriate.
+- Risk-coverage curves.
+- Selective prediction.
+- Abstention thresholds.
+- Reliability classification.
+- Uncertainty heatmaps.
+- Instance-level uncertainty records.
+
+Do not treat softmax confidence as automatically calibrated probability.
+
+Separate training, calibration, validation and final testing. Ensure no test labels are used to select thresholds.
+
+Return reproducible evaluation reports and visualizations.
+
+## **Prompt 5 — Connect the complete application**
+
+Integrate the HistoBoundary-X React frontend with the actual Python FastAPI backend.
+
+Connect all application pages to real endpoints.
+
+Implement:
+
+- Slide upload.
+- Metadata retrieval.
+- Asynchronous experiment execution.
+- Job status and progress.
+- Whole-slide tile retrieval.
+- Original image and mask overlays.
+- Nuclei instance inspection.
+- Cross-tile matching visualization.
+- Boundary refinement comparison.
+- Uncertainty heatmaps.
+- Baseline comparison.
+- Experiment history.
+- Metric visualization.
+- CSV and mask export.
+
+IMPORTANT:
+
+- Never substitute demonstration fixtures for actual results without a visible demonstration label.
+- Every metric must come from a saved experiment.
+- Every visualization must correspond to a real result artifact.
+- Show processing failures clearly.
+- Support cancellation where the backend permits it.
+- Handle large result sets through pagination or region-based retrieval.
+
+Verify every complete user workflow from upload to experiment results.
+
+# **13. Exact prompts for Antigravity**
+
+Antigravity should be your primary engineering agent for the research backend and full-stack integration.
+
+Use these prompts in sequence.
+
+## **Prompt 1 — Research and architecture audit**
+
+Act as a senior computer vision researcher, computational pathology engineer and software architect.
+
+I am developing HistoBoundary-X:
+
+An Uncertainty-Aware Cross-Tile Instance Reconciliation Framework for Scalable Nuclei Segmentation in Whole-Slide Histopathology Images.
+
+Before writing code, conduct a detailed technical and research audit.
+
+Investigate:
+
+1. Existing nuclei segmentation approaches.
+2. HoVer-Net and HoVer-NeXt.
+3. Whole-slide image processing and tile generation.
+4. Overlapping tile stitching.
+5. Cross-tile instance matching.
+6. Boundary refinement.
+7. Medical image uncertainty calibration.
+8. Selective prediction and abstention.
+9. Suitable public datasets.
+10. Evaluation metrics and reproducibility.
+
+Identify existing methods that overlap with the proposed contributions. Do not claim novelty without evidence.
+
+Produce:
+
+- Research specification.
+- Literature and baseline comparison.
+- Novelty risk assessment.
+- Algorithm design.
+- System architecture.
+- Dataset strategy.
+- Implementation roadmap.
+- Testing strategy.
+- Dependency and hardware requirements.
+
+Separate verified existing methods from proposed original contributions.
+
+Do not fabricate references, experimental results or capabilities.
+
+## **Prompt 2 — Build the actual research engine**
+
+Implement the HistoBoundary-X research engine in Python.
+
+Work in independently testable modules:
+
+1. Image preprocessing.
+2. Whole-slide image reading.
+3. Overlapping tile generation.
+4. Nuclei segmentation model interface.
+5. Cross-tile candidate generation.
+6. Instance matching and graph association.
+7. Boundary consistency refinement.
+8. Uncertainty estimation.
+9. Reliability screening.
+10. Scientific evaluation.
+
+Use OpenCV, OpenSlide, NumPy, SciPy, PyTorch, scikit-learn and FastAPI where appropriate.
+
+Use HoVer-Net or HoVer-NeXt as a verified segmentation baseline, subject to model availability and licence compatibility.
+
+Develop the proposed cross-tile reconciliation algorithm as an independent, documented contribution.
+
+For every module:
+
+- Write production-quality code.
+- Add type hints.
+- Add unit tests.
+- Add integration tests.
+- Document inputs and outputs.
+- Handle invalid data.
+- Log failures.
+- Avoid hidden fallback behaviour.
+- Never generate fake results.
+
+Keep all scientific parameters configurable.
+
+First complete preprocessing and baseline segmentation. Do not proceed to advanced modules until their tests pass.
+
+## **Prompt 3 — Research testing and verification**
+
+Act as an independent research software auditor for HistoBoundary-X.
+
+Inspect the entire repository and verify:
+
+1. Image upload and validation.
+2. WSI reading and memory handling.
+3. Coordinate-preserving tile generation.
+4. Baseline segmentation correctness.
+5. Cross-tile matching.
+6. Duplicate detection.
+7. Fragment reconciliation.
+8. Incorrect merge prevention.
+9. Boundary refinement.
+10. Uncertainty estimation.
+11. Calibration.
+12. Abstention.
+13. Evaluation metrics.
+14. Dataset splitting.
+15. Reproducibility.
+16. API correctness.
+17. Frontend integration.
+18. Security and error handling.
+
+Run actual tests and experiments.
+
+Create:
+
+- Unit test report.
+- Integration test report.
+- Research benchmark report.
+- Ablation study report.
+- Performance and memory report.
+- Known limitations report.
+- Unimplemented requirements list.
+
+Do not mark a feature complete merely because source code exists. Require execution evidence.
+
+Do not invent successful test results. Fix identified issues and rerun the relevant tests.
+
+## **Prompt 4 — Final application quality**
+
+Perform a complete professional quality audit of HistoBoundary-X.
+
+Improve the application to the standard of a scientific software platform suitable for international academic demonstrations.
+
+Verify:
+
+- Every page.
+- Every button.
+- Every form.
+- Every navigation route.
+- Every API integration.
+- Every image viewer interaction.
+- Every overlay.
+- Every chart.
+- Every export operation.
+- Every loading and error state.
+- Mobile and desktop layouts.
+
+Use browser testing and actual backend execution.
+
+Do not add decorative functionality that does not work.
+
+Ensure that scientific outputs are generated from real experiments and that demonstration data is explicitly labelled.
+
+Fix all critical defects and produce a final verified feature matrix with evidence.
+
+# **14. Deployment strategy**
+
+I recommend a staged deployment, because the computational requirements of whole-slide processing are different from those of a normal web application.
+
+**Stage 1 — Local research deployment**
+
+Start here
+
+- React frontend.
+- Python FastAPI.
+- Local image storage.
+- SQLite database.
+- Local CPU/GPU inference.
+- Docker Compose.
+
+This is the best starting point for training, debugging and evaluating the algorithms.
+
+**Stage 2 — Shared demonstration deployment**
+
+- Web frontend on a suitable web host.
+- Backend API on a suitable server.
+- Persistent object storage.
+- PostgreSQL.
+- Background workers.
+- Authentication and controlled access.
+
+Google AI Studio can help generate the full-stack web application, and its documented deployment path includes Cloud Run.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://ai.google.dev\&sz=32)
+
+Google AI+1
+
+
+
+**Stage 3 — Scalable research deployment**
+
+- Separate inference workers.
+- GPU-enabled processing infrastructure.
+- Job queue.
+- Object storage.
+- Experiment tracking.
+- Monitoring and reproducibility records.
+
+Select the hosting provider based on actual GPU availability, storage requirements, cost and regional availability.
+
+### **Hardware requirements**
+
+| Resource         | Recommended development configuration                               |
+| ---------------- | ------------------------------------------------------------------- |
+| CPU              | Modern 8-core or better processor                                   |
+| RAM              | 16 GB minimum; 32 GB preferred                                      |
+| GPU              | NVIDIA GPU with CUDA support preferred                              |
+| VRAM             | 8 GB or more preferred; actual need depends on model and batch size |
+| Storage          | SSD with sufficient space for datasets, model weights and results   |
+| Operating system | Windows with a suitable Linux environment, or Ubuntu                |
+
+You can begin with CPU inference on small patches. For full-slide inference and model training, a compatible GPU will make development considerably more practical.
+
+### **Security and responsible research**
+
+- Do not upload identifiable patient images to public demonstration services.
+- Do not expose API keys in frontend source code.
+- Validate uploaded file formats and file sizes.
+- Restrict file access by authenticated user.
+- Store original images and derived masks separately.
+- Keep a record of data provenance and model versions.
+- Never present research predictions as clinical diagnoses.
+- Do not use this research prototype for patient-care decisions.
+
+# **15. Final research deliverables**
+
+At the end of the project, I expect the following deliverables—not just a website.
+
+| Deliverable             | Expected output                        |
+| ----------------------- | -------------------------------------- |
+| Research application    | Working HistoBoundary-X interface      |
+| Image-processing engine | WSI ingestion and tile processing      |
+| Baseline segmentation   | Verified nuclei segmentation           |
+| Proposed algorithm      | Cross-tile identity reconciliation     |
+| Boundary module         | Consistent instance reconstruction     |
+| Uncertainty module      | Calibrated uncertainty and abstention  |
+| Evaluation engine       | Baseline and ablation comparisons      |
+| Dataset documentation   | Sources, licences and split records    |
+| Research results        | Metrics, plots and error analysis      |
+| Deployment              | Reproducible running application       |
+| Documentation           | Architecture, API and methodology      |
+| Publication material    | Paper, diagrams, tables and references |
+
+### **Proposed final output demonstration**
+
+[HoverNet：自动化细胞核分割与特征分析-CSDN博客](https://images.openai.com/static-rsc-4/uiW0JYGsNaE0jQt1cVaem6qzFUz5J-goH1ATMK_zyG0I0Fj--DjBFeVolpQsfVVLv0SNuV1uwvJg9934kfM2mO5n5kjDI-xSq1ZhewVpbdTq-REvjS6ajOrzzX4E55TrQP6XwivYgZF0M8DlGCfRZg-KfnQZ4C0oyQi3SKeIKX4?purpose=inline)
+
+[Examples of segmentation results. | Download Scientific Diagram](https://images.openai.com/static-rsc-4/iHmL3gcffvmJlkZ1VdcG6i3CiEWo2eQHPFBO3NqD_C98dYXXG7JHQsMnBQBOBp6iWfeRfWLMxRn0Oi0Q3LW6Jl2RMsBQlLoLM3Gqp0qfM2wawrrVroBBvg0kf97JChlrM3br7xse7OI6zOEPVIYSjZyhOPuV_eIsTc1PPmRyzQA?purpose=inline)
+
+[Nuclei instance segmentation from histopathology images using Bayesian dropout based deep learning | BMC Medical Imaging | Springer Nature Link](https://images.openai.com/static-rsc-4/12xOTF-V6gOU45ppMXZOwjbA_NToNhK-LN1Ms6R87ar6NKnF4F7skY-GDNC2v9pvIDcNDqabSGLocQbpQ1yH15k690n5yFr4JQBl-c1HdfEIkeWV8olJV88U8lcoQ5Zr9tIsKwamlSbKl8Z_sJmFvRu9UYlneyWswIG9fUp7nzA?purpose=inline)
+
+14
+
+The application should allow a researcher to select a slide and inspect:
+
+1. Original histopathology image.
+2. Individual nuclei segmentation.
+3. Cross-tile matched instances.
+4. Refined boundaries.
+5. Uncertainty heatmap.
+6. Reliable, uncertain and rejected instances.
+7. Baseline versus proposed method comparison.
+8. Quantitative evaluation report.
+
+# **16. Development schedule**
+
+A realistic initial schedule for a two-person M.Tech team is approximately 16–20 weeks, assuming access to a suitable development machine and usable pretrained models.
+
+| Weeks | Development focus                         | Milestone                   |
+| ----- | ----------------------------------------- | --------------------------- |
+| 1–2   | Research audit, datasets and architecture | Research specification      |
+| 3–4   | Frontend and backend foundation           | Working application         |
+| 5–6   | Preprocessing and tile generation         | Image pipeline              |
+| 7–8   | Baseline model integration                | Segmentation engine         |
+| 9–11  | Cross-tile matching algorithm             | Core research contribution  |
+| 12–13 | Boundary refinement and uncertainty       | Complete research pipeline  |
+| 14–15 | Evaluation and ablation                   | Scientific evidence         |
+| 16–17 | Application integration                   | Full working system         |
+| 18–20 | Verification, deployment and paper        | Final research deliverables |
+
+This is a planning estimate, not a guarantee. Training a model from scratch, resolving annotation issues or working with large WSI files may extend the schedule.
+
+# **17. The most important decisions before development**
+
+I would lock these choices before asking the AI tools to generate the full project.
+
+**Recommended initial technical configuration**
+
+| Decision              | Recommendation                     |
+| --------------------- | ---------------------------------- |
+| Project title         | HistoBoundary-X                    |
+| Main dataset          | PanNuke                            |
+| External validation   | MoNuSeg                            |
+| Additional dataset    | CoNSeP                             |
+| Segmentation baseline | HoVer-Net                          |
+| Efficiency comparison | HoVer-NeXt                         |
+| Image processing      | OpenCV + OpenSlide                 |
+| Deep learning         | PyTorch                            |
+| Main contribution     | Cross-tile identity reconciliation |
+| Second contribution   | Boundary consistency refinement    |
+| Third contribution    | Uncertainty-aware reconstruction   |
+| Frontend              | React + TypeScript                 |
+| Backend               | Python + FastAPI                   |
+| Development tools     | Google AI Studio + Antigravity     |
+| Initial deployment    | Local Docker environment           |
+
+There is one scientific correction I want to make explicit: **do not lock Bend-Net as your only base paper yet.** Use HoVer-Net and HoVer-NeXt as established, traceable baseline foundations, and verify the exact Bend-Net publication, DOI and method before including it in your formal literature review.
+
+## **18. What I want you to build first**
+
+Do not start by asking Google AI Studio to build all ten screens and all algorithms simultaneously.
+
+Start with a verified foundation:
+
+- A working repository.
+- A functional image-upload page.
+- A real Python backend.
+- One dataset loader.
+- One working segmentation baseline.
+- One end-to-end experiment that produces actual instance masks.
+
+Then add the proposed research algorithm.
+
+This approach prevents the common failure of AI-generated projects: a beautiful interface with nonfunctional scientific processing.
+
+**My final recommendation:** Build HistoBoundary-X as a research-first system with a professional application around it. The strongest publication opportunity is not the visual dashboard or the choice of YOLO/HoVer-Net. It is the experimental demonstration that your proposed cross-tile reconciliation and uncertainty mechanisms solve errors that conventional segmentation and stitching leave behind.
+
+### **Official development resources**
+
+- [Google AI Studio — Build applications](https://ai.google.dev/gemini-api/docs/aistudio-build-mode?authuser=467\&utm_source=chatgpt.com)
+- [Google Antigravity — Getting started](https://antigravity.google/docs/getting-started/?tab=ide\&utm_source=chatgpt.com)
+- [OpenSlide — Python documentation](https://openslide.org/api/python/?utm_source=chatgpt.com)
+- [HoVer-NeXt research paper](https://proceedings.mlr.press/v250/baumann24a.html?utm_source=chatgpt.com)
+- [MoNuSeg dataset](https://monuseg.grand-challenge.org/Data/?trk=article-ssr-frontend-pulse_little-text-block\&utm_source=chatgpt.com)
+
+**The first milestone should be a working end-to-end segmentation pipeline, followed by the original cross-tile reconciliation algorithm.** That is the foundation on which the entire publication-quality project should be built.

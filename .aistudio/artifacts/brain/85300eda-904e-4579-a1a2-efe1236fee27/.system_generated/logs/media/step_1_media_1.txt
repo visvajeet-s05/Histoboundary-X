@@ -1,0 +1,1734 @@
+# MASTER BUILD PROMPT — HISTObOUNDARY-X
+## International Research-Grade Whole-Slide Histopathology Analysis and Cross-Tile Nuclei Reconciliation Platform
+
+You are acting as a world-class multidisciplinary engineering team consisting of:
+
+- A principal software architect experienced in large-scale scientific applications.
+- A senior React and TypeScript engineer.
+- A scientific user-experience and interface designer.
+- A computational pathology software engineer.
+- A digital pathology workflow specialist.
+- A scientific visualization engineer.
+- A research-platform product architect.
+- A backend integration engineer.
+- A software quality assurance and testing specialist.
+
+Your task is to BUILD a complete, professional, extensible, research-grade software application named:
+
+**HistoBoundary-X**
+
+### Official research title
+
+**HistoBoundary-X: An Uncertainty-Aware Cross-Tile Instance Reconciliation Framework for Scalable Nuclei Segmentation in Whole-Slide Histopathology Images**
+
+This is an ambitious computational pathology research project. The application must be designed and engineered to support serious academic research, controlled experiments, reproducible evaluation, visual analysis, and future publication-quality demonstrations.
+
+Do not create a generic student dashboard, a simple image-upload website, a superficial AI demo, or a collection of disconnected screens.
+
+Build a cohesive scientific workstation with a premium professional interface, a clear research workflow, modular architecture, realistic interaction, and a strong foundation for the actual research algorithms that will be implemented separately in Python.
+
+---
+
+# 1. UNDERSTAND THE RESEARCH PROBLEM BEFORE BUILDING
+
+Whole-slide histopathology images (WSIs) contain a very large number of nuclei distributed across tissue regions.
+
+Processing an entire WSI as one image is computationally expensive. Therefore, large slides are commonly divided into smaller image tiles, processed independently or in batches, and their outputs are combined.
+
+However, tile-based processing creates important technical problems:
+
+1. A nucleus can cross a tile boundary and appear as partial fragments in two or more tiles.
+2. The same nucleus can be detected more than once in overlapping tiles.
+3. Adjacent nuclei may be incorrectly merged during overlap reconciliation.
+4. Nucleus boundaries can become inconsistent between neighbouring tiles.
+5. Local instance identifiers are not consistent across different tiles.
+6. Uncertain segmentation or matching decisions can produce unreliable global instances.
+7. Large-slide processing requires efficient memory management and coordinate preservation.
+
+The research system is intended to address these problems through three connected research components.
+
+### Research contribution A — Cross-Tile Instance Reconciliation
+
+Identify which tile-local nuclei instances correspond to the same physical nucleus across overlapping or neighbouring tiles.
+
+The system should support:
+
+- Tile-coordinate tracking.
+- Global-coordinate mapping.
+- Neighbouring-tile candidate generation.
+- Spatial overlap analysis.
+- Centroid distance analysis.
+- Area-ratio comparison.
+- Shape and contour compatibility.
+- Candidate matching scores.
+- Constrained association.
+- Global nucleus identity assignment.
+- Detection of duplicate instances.
+- Detection of boundary fragments.
+- Protection against incorrect merging of neighbouring nuclei.
+- Explicit representation of ambiguous associations.
+
+### Research contribution B — Boundary-Consistent Reconstruction
+
+Construct globally coherent nucleus masks from local tile predictions.
+
+The system should support:
+
+- Mapping local masks into slide coordinates.
+- Overlap-aware mask comparison.
+- Boundary compatibility analysis.
+- Duplicate suppression.
+- Mask fusion where justified.
+- Conflict resolution.
+- Preservation of separate neighbouring nuclei.
+- Global instance reconstruction.
+- Visual comparison of original and refined boundaries.
+
+### Research contribution C — Uncertainty-Aware Reliability Screening
+
+Evaluate how trustworthy segmentation and cross-tile association decisions are.
+
+The system should support:
+
+- Segmentation uncertainty.
+- Instance-level uncertainty.
+- Association uncertainty.
+- Confidence and ambiguity visualization.
+- Calibration analysis.
+- Reliability classification.
+- Uncertain-instance identification.
+- Manual-review flags.
+- Abstention when evidence is insufficient.
+- Risk-versus-coverage analysis.
+
+The system must not force every ambiguous instance into a confident result.
+
+The intended reliability states are:
+
+- Reliable / accepted.
+- Uncertain / manual review.
+- Rejected / incompatible.
+
+These states must be clearly distinguishable throughout the application.
+
+**Important research integrity requirement:** These are proposed research contributions. Do not claim that the method is globally novel, clinically validated, or experimentally superior before the research implementation and evaluation establish those facts.
+
+---
+
+# 2. PRIMARY PRODUCT OBJECTIVE
+
+Build HistoBoundary-X as a complete scientific application through which a researcher can:
+
+1. Upload a supported histopathology image or whole-slide image.
+2. Inspect image metadata and tissue regions.
+3. Configure tile extraction and overlap settings.
+4. Prepare an image for nuclei segmentation.
+5. Execute segmentation through a connected Python backend.
+6. inspect tile-level segmentation results.
+7. Compare local nuclei instances across neighbouring tiles.
+8. Inspect cross-tile association decisions.
+9. Reconstruct global nucleus instances.
+10. Compare original and refined boundaries.
+11. Inspect uncertainty and reliability.
+12. Execute controlled research experiments.
+13. Compare baseline and proposed methods.
+14. Inspect evaluation metrics.
+15. Generate reproducible experiment reports.
+16. Export appropriate masks, tables, metrics, and visualizations.
+
+The application must be usable as a real research tool, not merely a presentation mockup.
+
+---
+
+# 3. NON-NEGOTIABLE ENGINEERING PRINCIPLES
+
+Follow these principles throughout development.
+
+### 3.1 Real functionality over visual simulation
+
+Every major screen must have a meaningful workflow.
+
+Do not implement buttons that simply display arbitrary success notifications.
+
+Do not display fabricated segmentation results.
+
+Do not generate fake experiment metrics.
+
+Do not pretend a model has executed when no model is available.
+
+Do not display artificial confidence values as actual model predictions.
+
+When a backend capability is unavailable, clearly communicate:
+
+- What functionality is unavailable.
+- Why it is unavailable.
+- What configuration or backend component is required.
+- Whether the user can continue with other available functionality.
+
+A demonstration dataset or example image may be provided only when clearly identified as an example or fixture.
+
+### 3.2 Frontend and research backend separation
+
+The frontend is responsible for:
+
+- User interaction.
+- Scientific visualization.
+- Workflow management.
+- Parameter configuration.
+- Experiment presentation.
+- API communication.
+- Result inspection.
+- Export initiation.
+
+The Python research backend will be responsible for:
+
+- WSI processing.
+- Tissue detection.
+- Tile extraction.
+- Nuclei segmentation.
+- Cross-tile matching.
+- Instance reconciliation.
+- Boundary refinement.
+- Uncertainty estimation.
+- Calibration.
+- Evaluation.
+- Experiment execution.
+
+Do not implement the research algorithms as browser-only JavaScript approximations.
+
+Do not use a general-purpose generative AI API as a replacement for a real nuclei segmentation model.
+
+The actual segmentation engine will be integrated separately.
+
+### 3.3 One authoritative backend
+
+The authoritative scientific backend will be Python with FastAPI.
+
+If the development environment generates a Node.js server automatically, do not create a competing research backend.
+
+The Node.js layer, if unavoidable, must be limited to frontend hosting or a clearly documented proxy role.
+
+All scientific operations must ultimately communicate with the Python FastAPI service.
+
+### 3.4 Maintainable software architecture
+
+Use:
+
+- React.
+- TypeScript.
+- A modern, reliable build system.
+- Tailwind CSS or an equivalent consistent styling system.
+- Reusable components.
+- Typed API clients.
+- Centralized application state where appropriate.
+- Clear error handling.
+- Modular feature organization.
+- Accessible UI components.
+
+Avoid:
+
+- A giant single component.
+- Excessive inline styling.
+- Hardcoded experimental results.
+- Duplicate components.
+- Inconsistent naming.
+- Unnecessary dependencies.
+- Unmaintainable application state.
+- Unexplained architectural shortcuts.
+
+---
+
+# 4. VISUAL IDENTITY AND DESIGN DIRECTION
+
+The application must look like a premium scientific workstation developed for a serious computational pathology research laboratory.
+
+The interface should communicate:
+
+- Scientific precision.
+- Technical confidence.
+- Research credibility.
+- Clarity.
+- Professionalism.
+- Controlled complexity.
+- Trustworthy data presentation.
+
+It must not look like a school project, generic admin dashboard, gaming interface, or ordinary SaaS template.
+
+## 4.1 Design language
+
+Use a sophisticated, restrained visual system.
+
+Preferred palette:
+
+- Deep navy or charcoal for primary navigation and selected dark workspaces.
+- White and soft neutral surfaces for primary content.
+- Subtle teal or muted blue-green for primary accents.
+- Light grey borders.
+- Restrained semantic colors for status and uncertainty.
+- High-contrast text for scientific readability.
+
+Avoid excessive gradients, bright neon colors, large decorative illustrations, unnecessary glass effects, excessive shadows, and colourful dashboard cards.
+
+Use colour to communicate scientific meaning, not decoration.
+
+## 4.2 Typography
+
+Use a clean professional typeface.
+
+Typography should distinguish:
+
+- Application identity.
+- Page title.
+- Section title.
+- Parameter labels.
+- Numerical metrics.
+- Scientific annotations.
+- Secondary information.
+
+Use consistent typography and spacing.
+
+Numerical metrics should be aligned and easy to compare.
+
+## 4.3 Layout
+
+Use a professional application shell:
+
+- Persistent left navigation.
+- Top application header.
+- Central working area.
+- Contextual panels when necessary.
+- Consistent page-level actions.
+- Responsive layouts.
+
+The interface must use available screen space intelligently.
+
+Do not make every page look like a collection of cards.
+
+Use tables, charts, image viewers, structured panels, tabs, and sidebars when they genuinely improve the scientific workflow.
+
+## 4.4 Scientific image presentation
+
+Histopathology images are central to this application.
+
+The image viewer must be treated as a first-class scientific instrument, not a decorative image preview.
+
+Use a suitable large-image viewer architecture such as OpenSeadragon or an equivalent solution compatible with the backend's image-pyramid and tile delivery format.
+
+Support:
+
+- Pan.
+- Zoom.
+- Fit to screen.
+- Reset view.
+- Scale information when available.
+- Coordinate inspection.
+- Image layer visibility.
+- Overlay opacity.
+- Tile boundary display.
+- Nuclei mask display.
+- Boundary display.
+- Uncertainty overlay.
+- Region selection where feasible.
+
+Preserve the relationship between image coordinates, tile coordinates, and global slide coordinates.
+
+Never stretch or distort the original histopathology image.
+
+Where a full WSI cannot be rendered, use backend-generated image tiles or a clearly explained compatible fallback.
+
+---
+
+# 5. APPLICATION INFORMATION ARCHITECTURE
+
+Build the following ten major modules.
+
+The names and responsibilities should remain consistent throughout the application.
+
+## MODULE 01 — Research Dashboard
+
+Purpose: Give researchers an overview of the complete HistoBoundary-X research environment.
+
+Include:
+
+### Research overview
+
+- Project title.
+- Research description.
+- Current application/backend connection status.
+- Current model availability.
+- Dataset availability.
+- Total registered slides.
+- Completed experiments.
+- Running experiments.
+- Failed experiments.
+- Experiments requiring review.
+
+Only show values obtained from real backend data.
+
+### Research activity
+
+Display:
+
+- Recently uploaded slides.
+- Recently executed experiments.
+- Recent reconciliation jobs.
+- Recent evaluation runs.
+- Recent export activity.
+
+### System health
+
+Show:
+
+- API connection.
+- Database availability if exposed by the backend.
+- Worker availability.
+- Model availability.
+- Storage availability.
+
+Use real health-check responses.
+
+If a service is unavailable, show a clear unavailable status.
+
+### Research workflow overview
+
+Provide a clean visualization of:
+
+WSI ingestion → Preprocessing → Tile extraction → Nuclei segmentation → Cross-tile reconciliation → Boundary refinement → Uncertainty screening → Evaluation → Research reporting.
+
+The workflow visualization must distinguish completed, running, pending, and failed stages using actual job state.
+
+---
+
+## MODULE 02 — Slide Upload and Dataset Manager
+
+Purpose: Manage source images and research datasets.
+
+### Upload interface
+
+Support suitable formats such as:
+
+- SVS.
+- TIFF.
+- BigTIFF where supported.
+- NDPI where supported by the backend.
+- PNG.
+- JPEG.
+
+The frontend must respect actual backend-supported formats.
+
+Provide:
+
+- Drag-and-drop upload.
+- File selection.
+- File size display.
+- Upload progress.
+- Upload cancellation where supported.
+- Upload error handling.
+- Duplicate detection information if supplied by backend.
+- File metadata.
+- Processing status.
+
+Do not assume every uploaded file is a valid WSI.
+
+### Dataset management
+
+Show:
+
+- Dataset name.
+- Source.
+- Number of images.
+- Image type.
+- Annotation availability.
+- Split assignment.
+- Registration date.
+- Dataset status.
+
+Support dataset organization and filtering.
+
+### Research datasets
+
+Prepare the application to support research datasets such as:
+
+- PanNuke.
+- MoNuSeg.
+- CoNSeP.
+
+Do not assume they have already been downloaded or installed.
+
+Do not silently use datasets without verified availability and licence information.
+
+### Data integrity
+
+Preserve:
+
+- Original filenames.
+- File hashes where supplied.
+- Image dimensions.
+- Image metadata.
+- Dataset identifiers.
+- Annotation references.
+- Processing provenance.
+
+---
+
+## MODULE 03 — Whole-Slide Viewer
+
+Purpose: Provide detailed inspection of large histopathology images.
+
+This must be one of the strongest modules in the entire application.
+
+### Viewer layout
+
+Use a large central image canvas.
+
+Provide a compact toolbar and a contextual right-side panel.
+
+### Viewer controls
+
+Include:
+
+- Zoom in.
+- Zoom out.
+- Fit.
+- Reset.
+- Pan.
+- Fullscreen where supported.
+- Coordinate display.
+- Scale display when available.
+- Layer visibility.
+- Overlay opacity.
+- Tile grid visibility.
+- Region selection.
+
+### Image layers
+
+Prepare independent layers for:
+
+1. Original image.
+2. Tissue mask.
+3. Tile boundaries.
+4. Raw nuclei predictions.
+5. Reconciled nuclei masks.
+6. Boundary refinement.
+7. Uncertainty visualization.
+
+Allow the user to toggle available layers independently.
+
+Do not show a layer as available when its backend data does not exist.
+
+### Comparison modes
+
+Support:
+
+- Original image.
+- Raw segmentation.
+- Reconciled segmentation.
+- Refined boundaries.
+- Uncertainty overlay.
+
+Where practical, implement a comparison or split-view mode.
+
+### Instance inspection
+
+When a nucleus is selected, display backend-provided information:
+
+- Global instance ID.
+- Original tile ID.
+- Global centroid.
+- Area.
+- Boundary information.
+- Matching status.
+- Reconciliation history.
+- Confidence or uncertainty fields when available.
+- Reliability state.
+
+Do not invent missing attributes.
+
+---
+
+## MODULE 04 — Nuclei Segmentation Studio
+
+Purpose: Configure and inspect the initial tile-level nuclei segmentation process.
+
+### Model selection
+
+Prepare model configuration for research backends that may support:
+
+- HoVer-Net.
+- HoVer-NeXt.
+- Other compatible instance segmentation models.
+
+The interface must use the model registry exposed by the backend.
+
+Do not hardcode a model as installed.
+
+Show:
+
+- Model name.
+- Model version.
+- Architecture.
+- Checkpoint status.
+- Supported input.
+- Device.
+- Model availability.
+- Configuration details.
+
+### Segmentation settings
+
+Prepare configurable controls for:
+
+- Tile size.
+- Tile overlap.
+- Batch size.
+- Inference device.
+- Preprocessing options.
+- Colour normalization where supported.
+- Detection thresholds where applicable.
+- Post-processing settings.
+
+Use validation and sensible parameter limits supplied by backend capabilities.
+
+### Execution
+
+Provide:
+
+- Start segmentation.
+- Cancel job where supported.
+- Job progress.
+- Processing stage.
+- Completed tile count.
+- Total tile count.
+- Error details.
+- Result availability.
+
+### Result inspection
+
+Display:
+
+- Original tile.
+- Predicted nuclei masks.
+- Instance boundaries.
+- Instance count.
+- Processing duration.
+- Model information.
+
+Allow selection of individual tiles.
+
+The screen must clearly distinguish raw tile-level predictions from globally reconciled instances.
+
+---
+
+## MODULE 05 — Cross-Tile Reconciliation Studio
+
+Purpose: Make the central research contribution visible and inspectable.
+
+This is one of the most important modules in HistoBoundary-X.
+
+### Main visualization
+
+Show neighbouring tiles with overlapping regions.
+
+Visualize:
+
+- Tile A.
+- Tile B.
+- Overlap region.
+- Local instance boundaries.
+- Candidate matched instances.
+- Accepted associations.
+- Rejected associations.
+- Uncertain associations.
+- Global instance identity.
+
+The researcher must be able to understand how local tile instances become global nucleus identities.
+
+### Candidate association information
+
+Display backend-provided fields such as:
+
+- Instance A ID.
+- Instance B ID.
+- Spatial overlap.
+- Centroid distance.
+- Area ratio.
+- Shape similarity.
+- Boundary compatibility.
+- Appearance similarity when available.
+- Matching score.
+- Decision.
+- Decision reason.
+
+### Association outcomes
+
+Use distinct states:
+
+- Matched.
+- Not matched.
+- Ambiguous.
+- Rejected.
+- Needs review.
+
+### Matching graph
+
+Provide a scientific graph visualization where nodes represent tile-local instances and edges represent candidate associations.
+
+Show:
+
+- Candidate edges.
+- Accepted edges.
+- Rejected edges.
+- Uncertain edges.
+- Connected global identities.
+
+The graph must reflect actual backend association data.
+
+### Research controls
+
+Prepare settings for:
+
+- Matching thresholds.
+- Candidate generation limits.
+- Spatial constraints.
+- Association scoring configuration.
+- Matching strategy.
+
+All parameters must be transmitted to the backend.
+
+### Critical distinction
+
+The interface must help the researcher distinguish:
+
+- A duplicate detection in an overlap region.
+- A nucleus partially visible across a tile boundary.
+- Two separate adjacent nuclei.
+- An ambiguous relationship requiring review.
+
+Do not visually combine instances merely because they are close together.
+
+---
+
+## MODULE 06 — Boundary Analysis Studio
+
+Purpose: Inspect the consistency of nucleus boundaries before and after reconciliation.
+
+### Main visualization
+
+Provide side-by-side or overlay comparison of:
+
+- Original image.
+- Raw tile-level mask.
+- Reconciled global mask.
+- Boundary-refined mask.
+
+### Boundary inspection
+
+Display available backend measurements such as:
+
+- Boundary displacement.
+- Boundary overlap.
+- Contour compatibility.
+- Boundary continuity.
+- Area change.
+- Shape change.
+- Boundary conflict status.
+
+### Instance-level inspection
+
+When a nucleus is selected, show:
+
+- Raw area.
+- Refined area.
+- Raw perimeter.
+- Refined perimeter.
+- Boundary change.
+- Related tile IDs.
+- Reconstruction status.
+
+### Comparison tools
+
+Include:
+
+- Before/after toggle.
+- Overlay opacity.
+- Difference visualization.
+- Boundary-only mode.
+- Tile-boundary visibility.
+- Selected-instance highlighting.
+
+Do not calculate or display fabricated boundary statistics.
+
+---
+
+## MODULE 07 — Uncertainty and Reliability Studio
+
+Purpose: Make the third research contribution understandable and scientifically inspectable.
+
+### Uncertainty categories
+
+Separate:
+
+1. Segmentation uncertainty.
+2. Instance-level uncertainty.
+3. Cross-tile association uncertainty.
+4. Boundary reconstruction uncertainty.
+
+Do not collapse all forms of uncertainty into one unexplained confidence number.
+
+### Visualization
+
+Support:
+
+- Uncertainty heatmap.
+- Instance-level uncertainty ranking.
+- Association ambiguity display.
+- Reliability classification.
+- Uncertain-region highlighting.
+- Manual-review queue.
+
+### Reliability states
+
+Use:
+
+- Reliable / accepted.
+- Uncertain / manual review.
+- Rejected / incompatible.
+
+### Calibration analysis
+
+Prepare visualizations for:
+
+- Reliability diagrams.
+- Expected Calibration Error (ECE).
+- Brier score.
+- Confidence distribution.
+- Risk-coverage curves.
+
+Only render these metrics when the backend supplies valid experimental values.
+
+### Abstention
+
+The user should be able to inspect cases where the system declined to make a reliable association or reconstruction decision.
+
+Show:
+
+- Reason for abstention.
+- Relevant uncertainty evidence.
+- Competing candidate associations.
+- Recommended review status.
+
+Do not describe a model's confidence as calibrated unless the calibration procedure has actually been performed and recorded.
+
+---
+
+## MODULE 08 — Experiment and Benchmark Center
+
+Purpose: Provide a rigorous environment for comparing the proposed method with baselines.
+
+### Experiment creation
+
+Allow researchers to configure:
+
+- Experiment name.
+- Dataset.
+- Dataset split.
+- Segmentation model.
+- Model version.
+- Tile size.
+- Tile overlap.
+- Matching strategy.
+- Boundary refinement setting.
+- Uncertainty setting.
+- Calibration setting.
+- Random seed.
+- Experiment configuration.
+
+### Required baseline methods
+
+Prepare the experiment interface for:
+
+**B1 — Independent tile segmentation**
+
+Each tile is processed independently without cross-tile reconciliation.
+
+**B2 — Overlap-based duplicate suppression**
+
+Use conventional overlap-based duplicate removal.
+
+**B3 — Conventional overlap stitching / mask fusion**
+
+Use a clearly defined conventional mask-stitching method.
+
+**P1 — Proposed HistoBoundary-X approach**
+
+Cross-tile instance reconciliation, boundary-consistent reconstruction, and uncertainty-aware reliability screening.
+
+These must be independently configurable methods.
+
+Do not claim the proposed method performs better until measured.
+
+### Experiment execution
+
+Show:
+
+- Experiment status.
+- Job identifier.
+- Current processing stage.
+- Progress.
+- Start time.
+- End time.
+- Failure reason.
+- Output availability.
+
+### Evaluation metrics
+
+Prepare structured result presentation for:
+
+- Dice coefficient.
+- Instance F1.
+- AJI+.
+- Panoptic Quality (PQ).
+- Boundary F-score.
+- Duplicate-instance rate.
+- Split-instance rate.
+- Merge-error rate.
+- Cross-tile identity precision.
+- Cross-tile identity recall.
+- Cross-tile identity F1.
+- Expected Calibration Error.
+- Brier score.
+- Risk-coverage.
+- Runtime.
+- Peak memory.
+
+The backend must define and provide each metric.
+
+Do not invent formulas or values in the frontend.
+
+### Ablation studies
+
+Prepare comparison configurations for:
+
+- A1: Baseline without reconciliation, boundary refinement, or uncertainty.
+- A2: Reconciliation only.
+- A3: Reconciliation plus boundary refinement.
+- A4: Reconciliation plus uncertainty screening.
+- A5: Full proposed approach.
+
+Allow researchers to compare results in tables and charts.
+
+### Experimental fairness
+
+The interface must preserve:
+
+- Dataset split.
+- Model version.
+- Model checkpoint.
+- Experiment configuration.
+- Random seed.
+- Evaluation configuration.
+- Software version.
+- Experiment provenance.
+
+Never mix training, validation, and test results without clearly identifying them.
+
+---
+
+## MODULE 09 — Research Analytics
+
+Purpose: Present validated research findings in a publication-oriented manner.
+
+### Results overview
+
+Display:
+
+- Baseline comparison.
+- Proposed method comparison.
+- Ablation comparison.
+- Dataset-wise performance.
+- Tissue-wise performance where supported.
+- Tile-size sensitivity.
+- Overlap sensitivity.
+- Runtime comparison.
+- Memory comparison.
+
+### Charts
+
+Use appropriate scientific charts:
+
+- Bar charts for method comparison.
+- Line charts for parameter sensitivity.
+- Heatmaps for spatial performance.
+- Reliability diagrams for calibration.
+- Risk-coverage curves.
+- Scatter plots for metric relationships.
+- Tables for detailed results.
+
+Avoid unnecessary chart decoration.
+
+Each chart must include:
+
+- Meaningful title.
+- Axis labels.
+- Units where relevant.
+- Legend where needed.
+- Dataset or experiment context.
+- Clear distinction between measured and unavailable values.
+
+### Research interpretation
+
+Show objective experimental observations from backend-generated results.
+
+Do not automatically create unsupported claims such as:
+
+- State-of-the-art performance.
+- Clinical reliability.
+- Universal generalization.
+- Statistically significant improvement.
+
+Statistical significance must only be reported if an appropriate statistical analysis has been performed.
+
+---
+
+## MODULE 10 — Export and Documentation
+
+Purpose: Make research results reproducible and exportable.
+
+Prepare export support for:
+
+- Segmentation masks.
+- Reconciled instance masks.
+- Boundary outputs.
+- Instance metadata.
+- Tile metadata.
+- Matching records.
+- Uncertainty records.
+- Experiment metrics.
+- Experiment configuration.
+- Evaluation reports.
+- CSV tables.
+- JSON metadata.
+- Suitable image visualizations.
+- PDF reports where implemented by backend.
+
+### Report structure
+
+Prepare a professional report structure:
+
+1. Project and experiment identification.
+2. Research objective.
+3. Dataset information.
+4. Model configuration.
+5. Tile configuration.
+6. Reconciliation configuration.
+7. Boundary refinement configuration.
+8. Uncertainty configuration.
+9. Evaluation protocol.
+10. Baseline results.
+11. Proposed method results.
+12. Ablation results.
+13. Runtime and resource analysis.
+14. Limitations.
+15. Reproducibility information.
+
+Reports must use actual stored experimental outputs.
+
+Do not invent a completed experiment narrative.
+
+---
+
+# 6. FRONTEND APPLICATION STRUCTURE
+
+Create a maintainable feature-based structure similar to:
+
+frontend/
+  src/
+    app/
+      App.tsx
+      router.tsx
+      providers/
+      layouts/
+    components/
+      common/
+      navigation/
+      feedback/
+      charts/
+      tables/
+      viewers/
+      overlays/
+      scientific/
+    features/
+      dashboard/
+      slides/
+      viewer/
+      segmentation/
+      reconciliation/
+      boundaries/
+      uncertainty/
+      experiments/
+      analytics/
+      exports/
+    services/
+      api/
+      upload/
+      jobs/
+      websocket/
+    hooks/
+    types/
+    utils/
+    styles/
+    assets/
+    tests/
+
+Adapt the structure to the generated project where necessary, but retain clear separation of concerns.
+
+### Component requirements
+
+Create reusable components for:
+
+- Application sidebar.
+- Application header.
+- Breadcrumbs.
+- Page headers.
+- Status indicators.
+- Metric displays.
+- Data tables.
+- Parameter controls.
+- Progress indicators.
+- Empty states.
+- Error states.
+- Loading states.
+- Confirmation dialogs.
+- Scientific legends.
+- Image overlays.
+- Experiment comparison.
+- Export controls.
+
+Avoid creating ten unrelated visual designs.
+
+All modules must share a consistent design system.
+
+---
+
+# 7. AUTHORITATIVE BACKEND INTEGRATION CONTRACT
+
+The research backend will be developed separately in Python/FastAPI.
+
+The frontend must be prepared to communicate with that backend.
+
+Use a configurable API base URL:
+
+VITE_API_BASE_URL
+
+Do not hardcode localhost URLs throughout components.
+
+Create a centralized typed API client.
+
+Use consistent request and response types.
+
+The frontend must be able to run with a backend unavailable, but it must display the disconnected state honestly.
+
+## 7.1 Proposed API endpoints
+
+Implement the frontend integration layer for these routes.
+
+### Health
+
+GET /api/health
+
+GET /api/system/status
+
+### Slides
+
+POST /api/slides/upload
+
+GET /api/slides
+
+GET /api/slides/{slide_id}
+
+GET /api/slides/{slide_id}/metadata
+
+GET /api/slides/{slide_id}/tiles
+
+### Segmentation
+
+GET /api/models
+
+GET /api/models/{model_id}
+
+POST /api/segmentation/jobs
+
+GET /api/jobs/{job_id}
+
+POST /api/jobs/{job_id}/cancel
+
+GET /api/slides/{slide_id}/segmentation
+
+### Reconciliation
+
+POST /api/reconciliation/jobs
+
+GET /api/reconciliation/{reconciliation_id}
+
+GET /api/reconciliation/{reconciliation_id}/candidates
+
+GET /api/reconciliation/{reconciliation_id}/instances
+
+### Boundary analysis
+
+GET /api/boundaries/{slide_id}
+
+GET /api/boundaries/instances/{instance_id}
+
+### Uncertainty
+
+GET /api/uncertainty/{slide_id}
+
+GET /api/uncertainty/instances/{instance_id}
+
+GET /api/uncertainty/calibration/{experiment_id}
+
+### Experiments
+
+POST /api/experiments
+
+GET /api/experiments
+
+GET /api/experiments/{experiment_id}
+
+POST /api/experiments/{experiment_id}/run
+
+GET /api/experiments/{experiment_id}/metrics
+
+GET /api/experiments/{experiment_id}/results
+
+### Exports
+
+POST /api/exports
+
+GET /api/exports/{export_id}
+
+GET /api/exports/{export_id}/download
+
+These routes are the shared integration contract for the frontend and the Python backend.
+
+If a route requires a different request schema, document that schema clearly and keep it consistent across the frontend and backend.
+
+Do not silently invent incompatible endpoint names.
+
+## 7.2 API client requirements
+
+Implement:
+
+- Typed request functions.
+- Typed response interfaces.
+- Centralized base URL.
+- Consistent error handling.
+- Request timeouts where appropriate.
+- Upload progress where supported.
+- Cancellation support.
+- Authentication-ready request configuration.
+- Clear handling of 404, 422, 500, and network errors.
+
+Never expose secret API keys in frontend code.
+
+## 7.3 Job management
+
+Long-running scientific operations must be asynchronous.
+
+Prepare the frontend to support:
+
+- Job creation.
+- Job identifier.
+- Status polling.
+- Progress updates.
+- Completed state.
+- Failed state.
+- Cancellation where supported.
+- Result retrieval.
+
+Support job states such as:
+
+- queued
+- running
+- completed
+- failed
+- cancelled
+
+Do not assume that a submitted job has completed.
+
+---
+
+# 8. DATA AND TYPE DESIGN
+
+Create strongly typed TypeScript interfaces for the major research entities.
+
+At minimum, define:
+
+- Slide.
+- SlideMetadata.
+- Dataset.
+- Tile.
+- SegmentationModel.
+- SegmentationJob.
+- NucleusInstance.
+- CandidateAssociation.
+- ReconciliationResult.
+- BoundaryResult.
+- UncertaintyResult.
+- ReliabilityState.
+- Experiment.
+- ExperimentConfiguration.
+- ExperimentMetrics.
+- ExperimentResult.
+- ExportJob.
+- SystemStatus.
+
+Important fields should include identifiers, timestamps, processing status, configuration references, and provenance where appropriate.
+
+Use stable IDs.
+
+Do not use array positions as permanent scientific identifiers.
+
+Keep image coordinates and global slide coordinates explicitly represented.
+
+Distinguish local tile instance IDs from global reconciled instance IDs.
+
+Use appropriate numeric types and nullable values.
+
+Do not convert missing measurements into zero.
+
+---
+
+# 9. IMAGE VIEWER AND LARGE-DATA PERFORMANCE
+
+The application must be prepared for large images and large numbers of nuclei.
+
+Do not load an entire high-resolution WSI into browser memory.
+
+Prefer:
+
+- Image pyramids.
+- Viewport-based tile loading.
+- Lazy rendering.
+- Progressive loading.
+- Independent overlay layers.
+- Visible-region rendering.
+- Efficient canvas or WebGL rendering where appropriate.
+- Pagination or virtualization for large instance tables.
+
+For the nuclei overlay:
+
+- Render only visible instances when possible.
+- Avoid generating thousands of unnecessary DOM elements.
+- Keep overlay opacity configurable.
+- Maintain coordinate alignment with the underlying image.
+- Use backend-generated tile or region responses.
+
+For large tables:
+
+- Use pagination or virtualization.
+- Support filtering and sorting.
+- Avoid rendering every instance at once.
+
+Do not compromise image accuracy for visual effects.
+
+---
+
+# 10. INTERACTION AND WORKFLOW REQUIREMENTS
+
+The entire application must have a consistent interaction model.
+
+A researcher should be able to follow this sequence:
+
+1. Open Research Dashboard.
+2. Upload a histopathology image.
+3. Inspect image metadata.
+4. Open the Whole-Slide Viewer.
+5. Configure segmentation.
+6. Start segmentation.
+7. Monitor the job.
+8. Inspect tile-level predictions.
+9. Start cross-tile reconciliation.
+10. Inspect matching decisions.
+11. Review reconstructed boundaries.
+12. Inspect uncertainty.
+13. Configure an experiment.
+14. Run baseline and proposed methods.
+15. Compare evaluation metrics.
+16. Review analytics.
+17. Export research outputs.
+
+Make the transition between modules clear.
+
+Provide contextual navigation where appropriate.
+
+Preserve relevant slide and experiment context when navigating between modules.
+
+Do not require users to repeatedly select the same slide unnecessarily.
+
+---
+
+# 11. SCIENTIFIC TRANSPARENCY AND RESEARCH INTEGRITY
+
+This is mandatory.
+
+The application must distinguish:
+
+- Real backend-generated data.
+- User-uploaded data.
+- Example fixtures.
+- Unavailable data.
+- Pending processing.
+- Failed processing.
+- Measured results.
+- Derived statistics.
+
+Never mix sample data with real experiment results.
+
+If example data is used for interface development:
+
+- Mark it clearly as DEMO.
+- Keep it isolated from real experiments.
+- Do not include it in scientific metrics.
+- Do not allow it to be mistaken for a model prediction.
+
+Do not display a successful model status unless the backend confirms model availability.
+
+Do not display an experiment as completed until the backend reports completion.
+
+Do not label a confidence score as calibrated unless a calibration result exists.
+
+Do not label a result as statistically significant without a corresponding statistical test.
+
+Do not claim clinical diagnostic capability.
+
+HistoBoundary-X is a research and computational analysis platform, not a clinical diagnostic system.
+
+---
+
+# 12. ERROR HANDLING AND SYSTEM STATES
+
+Every important screen must handle:
+
+### Loading
+
+Display meaningful progress indicators.
+
+### Empty
+
+Explain what data or action is required.
+
+### Backend unavailable
+
+Show the connection issue and available next steps.
+
+### Model unavailable
+
+Show that the model or checkpoint is not configured.
+
+### Invalid file
+
+Explain the accepted file requirements.
+
+### Processing failure
+
+Display the actual backend error in a safe, readable form.
+
+### Partial result
+
+Display which processing stages completed and which did not.
+
+### No reliable association
+
+Display uncertainty and abstention rather than forcing a match.
+
+### No evaluation data
+
+Explain that evaluation is unavailable until a valid experiment and ground-truth reference are provided.
+
+Avoid blank pages and misleading success messages.
+
+---
+
+# 13. SECURITY AND DATA HANDLING
+
+Build the frontend with secure engineering practices.
+
+- Validate upload metadata.
+- Restrict file types based on backend support.
+- Avoid exposing server file paths.
+- Do not expose secrets.
+- Do not put credentials in source code.
+- Avoid unsafe HTML rendering.
+- Handle errors without leaking sensitive server information.
+- Prepare for authentication and authorization.
+- Do not assume uploaded pathology images are public.
+- Do not transmit uploaded data to unrelated third-party services.
+
+Keep the project suitable for controlled research data.
+
+---
+
+# 14. ACCESSIBILITY AND PROFESSIONAL USABILITY
+
+Implement:
+
+- Keyboard-accessible navigation.
+- Clear focus states.
+- Accessible labels.
+- Appropriate contrast.
+- Tooltips for technical parameters.
+- Consistent units.
+- Clear status labels.
+- Meaningful empty states.
+- Readable charts.
+- Responsive layouts.
+
+Technical terms may be used, but their purpose should be understandable.
+
+For complex parameters, provide short contextual explanations.
+
+---
+
+# 15. TESTING REQUIREMENTS
+
+Create frontend tests for important functionality.
+
+Test:
+
+- Navigation.
+- API client.
+- API failure handling.
+- Upload validation.
+- Job state rendering.
+- Experiment configuration.
+- Reconciliation result display.
+- Uncertainty state display.
+- Chart rendering.
+- Export workflow.
+- Loading and empty states.
+
+Do not consider the project complete simply because the page loads.
+
+The build must have no TypeScript errors.
+
+Avoid uncontrolled runtime errors.
+
+Ensure that all routes work.
+
+Ensure that buttons have real actions.
+
+Ensure that forms validate inputs.
+
+Ensure that all major modules have coherent content and workflows.
+
+---
+
+# 16. DOCUMENTATION
+
+Create clear project documentation.
+
+At minimum:
+
+### README.md
+
+Include:
+
+- Project overview.
+- Research problem.
+- Main research contributions.
+- Technology stack.
+- Application architecture.
+- Installation.
+- Development commands.
+- Environment variables.
+- Backend connection.
+- Available modules.
+- Testing.
+- Limitations.
+
+### docs/architecture.md
+
+Explain:
+
+- Frontend architecture.
+- Backend responsibility.
+- API integration.
+- Data flow.
+- Job management.
+- Image visualization architecture.
+
+### docs/api-contract.md
+
+Document:
+
+- All endpoint names.
+- Request schemas.
+- Response schemas.
+- Error format.
+- Job states.
+- Coordinate conventions.
+- Data types.
+
+### docs/research-workflow.md
+
+Explain the research pipeline from WSI ingestion to evaluation.
+
+### docs/ui-guide.md
+
+Explain the purpose and workflow of the ten application modules.
+
+---
+
+# 17. IMPLEMENTATION ORDER
+
+Do not build disconnected pages randomly.
+
+Follow this order.
+
+### Phase 1 — Foundation
+
+- Inspect the development environment.
+- Establish the project structure.
+- Set up React and TypeScript.
+- Configure routing.
+- Establish design tokens.
+- Build the application shell.
+- Build reusable components.
+- Set up environment configuration.
+
+### Phase 2 — Scientific interface
+
+Build the ten modules and their navigation.
+
+Prioritize:
+
+- Research Dashboard.
+- Slide Manager.
+- Whole-Slide Viewer.
+- Segmentation Studio.
+- Reconciliation Studio.
+- Boundary Studio.
+- Uncertainty Studio.
+
+### Phase 3 — Experiment and analysis
+
+Build:
+
+- Experiment configuration.
+- Baseline selection.
+- Proposed method configuration.
+- Job management.
+- Metrics tables.
+- Comparison charts.
+- Analytics.
+- Exports.
+
+### Phase 4 — API integration foundation
+
+Build the typed API client and all necessary request/response types.
+
+Integrate health status, slide management, job management, experiment management, and result retrieval.
+
+### Phase 5 — Quality assurance
+
+- Run build.
+- Run tests.
+- Fix errors.
+- Check every route.
+- Check every major interaction.
+- Check responsiveness.
+- Check loading and error states.
+- Verify that no fake research results are presented as real.
+
+---
+
+# 18. EXPECTED DELIVERABLE
+
+Build the actual application in the available project workspace.
+
+Do not respond with only a plan, design description, architecture proposal, or tutorial.
+
+Create the actual source code and working application.
+
+The result must include:
+
+1. A complete professional React and TypeScript application.
+2. Ten functional research modules.
+3. A consistent scientific design system.
+4. Navigation and application shell.
+5. A whole-slide viewer foundation.
+6. Scientific overlay and visualization foundations.
+7. Typed API integration.
+8. Backend connection and health states.
+9. Experiment configuration interface.
+10. Baseline and proposed-method comparison interface.
+11. Scientific metrics and analytics interfaces.
+12. Export workflow foundation.
+13. Testing.
+14. Documentation.
+15. Environment configuration.
+16. A clean, GitHub-ready project structure.
+
+Where a Python research capability has not yet been implemented, provide a clearly marked integration point rather than a fake implementation.
+
+---
+
+# 19. FINAL QUALITY GATE
+
+Before declaring the application complete, perform a systematic self-audit.
+
+Check:
+
+- Does the application look like a professional scientific workstation?
+- Is the visual hierarchy consistent?
+- Are all ten modules implemented?
+- Does the navigation work?
+- Are the major user workflows connected?
+- Is the whole-slide viewer architecture appropriate for large images?
+- Are image coordinates handled consistently?
+- Are local and global nucleus identities distinguished?
+- Are segmentation and reconciliation clearly separated?
+- Are uncertainty and abstention represented correctly?
+- Are baseline experiments supported?
+- Are metrics connected to actual backend results?
+- Are demo values clearly identified?
+- Are unavailable backend functions reported honestly?
+- Is the code modular and maintainable?
+- Is the API contract documented?
+- Are there TypeScript errors?
+- Are there broken routes?
+- Are there nonfunctional buttons?
+- Are there fake success states?
+- Is the project ready for a separate Python research-engine implementation?
+
+Fix all issues that can be fixed within the Google AI Studio environment.
+
+Do not conceal incomplete work.
+
+---
+
+# 20. FINAL INSTRUCTION
+
+Your objective is not to produce a visually attractive mockup.
+
+Your objective is to establish the frontend and application foundation of an international-quality computational pathology research platform.
+
+Think like an experienced research software architect.
+
+Make technically sound decisions.
+
+Prioritize scientific correctness, reproducibility, scalability, maintainability, and usability.
+
+Build the strongest complete application possible within the available environment.
+
+**Project identity: HistoBoundary-X**
+
+**Official title: An Uncertainty-Aware Cross-Tile Instance Reconciliation Framework for Scalable Nuclei Segmentation in Whole-Slide Histopathology Images**
+
+**Primary research pillars:**
+1. Cross-Tile Instance Reconciliation.
+2. Boundary-Consistent Reconstruction.
+3. Uncertainty-Aware Reliability Screening.
+
+**Final requirement: BUILD THE APPLICATION, not merely describe how it should be built.**
